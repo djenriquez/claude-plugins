@@ -893,7 +893,9 @@
       const href = safeHttpUrl(graph.pr.url);
       if (href) {
         prLink.href = href;
-        prLink.textContent = graph.pr.title ? ("#" + graph.pr.number + " · " + graph.pr.title) : href;
+        const revision = graph.pr.head_sha ? " at " + graph.pr.head_sha.slice(0, 8) : "";
+        prLink.textContent = "#" + graph.pr.number + revision + " · " + graph.pr.title;
+        prLink.title = graph.pr.head_sha || "";
       }
     }
     const keep = selectedId && graph.nodes.some(function (n) { return n.id === selectedId; })

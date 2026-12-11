@@ -71,6 +71,21 @@ class ValidateGraphTests(unittest.TestCase):
         self.assertEqual(out["title"], "Upload path")
         self.assertEqual(len(out["nodes"]), 2)
         self.assertEqual(out["summary"]["problem"], MIN_GRAPH["summary"]["problem"])
+        self.assertNotIn("head_sha", out["pr"])
+
+    def test_reviewed_commit_round_trips(self) -> None:
+        graph = json.loads(json.dumps(MIN_GRAPH))
+        graph["pr"]["head_sha"] = "abcdef01" * 5
+        with tempfile.TemporaryDirectory() as tmp:
+            path = server.write_graph_file(Path(tmp), graph)
+            self.assertEqual(server.load_graph(path)["pr"], graph["pr"])
+
+    def test_rejects_branch_or_abbreviated_head(self) -> None:
+        graph = json.loads(json.dumps(MIN_GRAPH))
+        for value in ("main", "deadbeef", "z" * 40):
+            with self.subTest(value=value), self.assertRaisesRegex(server.GraphError, "head_sha"):
+                graph["pr"]["head_sha"] = value
+                server.validate_graph(graph)
 
     def test_rejects_missing_summary(self) -> None:
         bad = json.loads(json.dumps(MIN_GRAPH))
@@ -189,7 +204,8 @@ class SidecarTests(unittest.TestCase):
                 payload = json.loads(raw) if raw.strip().startswith("{") else raw
                 return resp.status, payload
         except urllib.error.HTTPError as exc:
-            raw = exc.read().decode("utf-8")
+            with exc:
+                raw = exc.read().decode("utf-8")
             payload = json.loads(raw) if raw.strip().startswith("{") else raw
             return exc.code, payload
 

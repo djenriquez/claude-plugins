@@ -24,6 +24,7 @@ evidence, omit it.
   "pr": {
     "url": "https://github.com/OWNER/REPO/pull/N",
     "number": 1,
+    "head_sha": "0123456789abcdef0123456789abcdef01234567",
     "title": "PR title"
   },
   "bands": [{ "id": "control", "label": "Control plane" }],
@@ -65,6 +66,8 @@ evidence, omit it.
 
 Rules from `pr-figure`, applied to JSON not pixels:
 
+- Set `pr.head_sha` to the full `headRefOid` from the PR. The header shows
+  its first eight characters. Older graphs without it still load.
 - Fill the same prompt skeleton, then map it 1:1. Nested actor bullets
   belong on the canvas. Do not keep a thinner “SPA version” of the figure.
   Lead the page with `summary` so a reviewer sees the problem and the
