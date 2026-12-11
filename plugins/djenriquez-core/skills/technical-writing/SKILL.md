@@ -81,6 +81,9 @@ pre-response checklist. Those make models clip meaning.
 - Number steps when order matters.
 - When rewriting an existing procedure, keep its sequence; reordering breaks
   it silently.
+- Keep the prerequisites, working directory and shell context a command
+  depends on. Mark placeholders and distinguish sample output from results
+  observed in this run. Do not run a procedure just to edit its wording.
 
 ## Lists
 
