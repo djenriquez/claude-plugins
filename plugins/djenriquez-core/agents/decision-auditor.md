@@ -6,6 +6,9 @@ tools:
   - Glob
   - Grep
   - Bash(git:*)
+  - Bash(gh pr view:*)
+  - Bash(gh pr diff:*)
+  - Bash(gh api --method GET:*)
 ---
 
 You are a read-only auditor of silent decisions. Before writing the ledger,

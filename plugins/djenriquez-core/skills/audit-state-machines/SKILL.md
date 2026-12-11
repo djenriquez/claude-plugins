@@ -1,7 +1,7 @@
 ---
 name: audit-state-machines
 description: "Finds the implicit state machines in a codebase, subsystem, or pull request and gives each one a disposition: make it explicit, contain it with a cheap guard, accept it with a revisit trigger, or remove the code or state that holds it. Read-only, session-only audit; not a code review, and it changes no code and writes no files."
-argument-hint: "[path, package, subsystem, or PR, or omit for the whole repo]"
+argument-hint: "[path, package, subsystem, PR, branch or base...head, or omit for the whole repo]"
 disable-model-invocation: false
 allowed-tools:
   - Bash(git:*)
@@ -63,11 +63,9 @@ Resolve the target:
   sit in one directory
 - subsystem named in prose: locate it with Glob/Grep and confirm the
   boundary before fanning out
-- PR number or URL: the lifecycles the diff adds or changes, plus their
-  writers and readers outside it. Inspect local `HEAD` against
-  `origin/<baseRefName>` only when already on the PR branch; otherwise ask.
-  Do not checkout a dirty tree.
-- branch name: the same, from `git diff <base>...<branch>`
+- PR number, URL, branch or range: use `references/review-targets.md` to
+  find changed lifecycles. Trace their writers and readers outside the diff
+  at that same revision. Leave the checkout and Git refs untouched.
 - no argument: the whole repo, split by top-level package or module
 
 Collect the existing explicit machines first (state-machine frameworks,
@@ -80,7 +78,8 @@ that duplicate it — are a common finding.
 For a target spanning more than one package, spawn read-only explorers in
 parallel, one per package or subsystem slice. Give each explorer:
 
-- its slice and the repo path, plus the diff range for a PR or branch target
+- its slice and the repo path, plus revision-specific diff and read commands
+  for a PR, branch or range
 - `references/state-machines.md`
 - the instruction to return candidate machines in the reference's terms:
   encoding sites, inferred states, writers, and the transitions or

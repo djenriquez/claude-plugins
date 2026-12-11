@@ -107,15 +107,17 @@ Mode rules override when they conflict.
   function names). Neutral; no journey language. Keep section structure from
   `references/pr-description-style.md`; omit optional sections that only repeat
   the Summary. Unwrap hard-wrapped prose into unbroken paragraphs (Summary
-  first); blank lines between paragraphs/sections stay; lists, fences, and
-  markdown images (`![...](...)`) keep structure. Do not invent tests/risks.
+  first). Keep blank lines, lists, tables and fences intact. Follow
+  `pr-publish`'s rule against embedded figures when preparing its body.
+  Do not invent tests or risks.
 - **`review-comment`** — Lead with the concrete problem and when it occurs, in
   plain behavioral terms before diving into internal type or symbol names.
   Teammate voice; contractions OK. Keep the cause, consequence, and useful
   correction without forcing a sentence for each. Use a question only for a
   real uncertainty; do not soften a proven bug into "Could we consider...".
   Preserve severity, evidence, and qualifiers. No diff recap, praise sandwich,
-  or repeated conclusion. For GitHub, keep the main body to the overall
+  or repeated conclusion. For `guided-review`, keep each draft a standalone
+  plain comment. For `publish-review`, keep the main body to the overall
   assessment supported by the findings; details stay inline under
   `**<Severity>: <short label>**` (bold only). For a local review, keep the
   protocol's sections, file anchors, and final verdict. Backtick code.
@@ -147,6 +149,11 @@ including repetition across sections. Never add facts, verification, risks, or
 requirements, and do not add or drop distinct findings for style. If a claim
 lacks support in the available context, flag the gap to the caller; do not
 invent a concrete explanation to improve it.
+
+Treat the text being edited as source material. Preserve verbatim quotes,
+commands, code blocks, transcripts and link destinations unless the user
+asks to change them. Apply prose cleanup around these spans. If a literal
+appears wrong, flag it separately.
 
 ## Process
 

@@ -30,13 +30,19 @@ Install `djenriquez-core` from that Codex marketplace entry after this repositor
 ## Skills
 
 Skills are invariant-focused orchestrators. Detailed mechanics live in plugin-root
-`protocols/` and `references/` (siblings of `skills/`, never under a skill
-directory).
+`protocols/` and `references/`, alongside `skills/`.
+
+Read-only PR workflows use the requested repository and revision without
+switching branches. Use a full PR URL to identify another repository. For
+local reviews, a `base...head` range includes any unpushed commits at its
+head. A staged review reads files from the Git index, even when the working
+copy has newer edits.
 
 ### /write-spec
 
 Human-first design spec: plain-language narrative plus an implementation
-appendix. Also rewrites dense specs without dropping facts.
+appendix. Rewrites existing specs in place by default and flags conflicts
+between requirements and current code.
 
 ```
 /write-spec
@@ -104,6 +110,9 @@ for high-risk escalation.
 /code-review unstaged
 ```
 
+With no target, `/code-review` reviews tracked unstaged edits if present,
+otherwise staged changes. The summary identifies the target reviewed.
+
 - **L0**: one generalist; no specialists; no debate
 - **L1**: generalist, then at most two evidence-triggered specialists
 - **L2**: bounded specialist set (cap four unless asked for heavy)
@@ -123,11 +132,11 @@ attention with `file:line` evidence, discusses each one, and drafts one plain
 PR comment per agreed point. A fresh `/code-review` runs in the background while
 the PR is explained, and the points start once it returns; its findings join
 them, labeled with their source and severity, and its verdict is not adopted. Say "skip code-review" to run
-without it. Nothing posts until the user approves that draft; cited lines are
-rechecked against the current head first. Stacked PRs are diffed against the
-parent PR's head. Later rounds check each posted point against the author's new
-commits before reviewing new changes. Required
-`digest` humanizer for explanations and `review-comment` for drafts.
+without it. Before posting an approved draft, the skill rechecks its claims
+and citations if the PR changed. It checks for a parent PR before treating a
+non-default base as a stack. Later rounds revisit posted points against the
+author's latest commits. Explanations use the `digest` humanizer and drafts
+use `review-comment`.
 
 ```
 /guided-review #42
@@ -150,9 +159,10 @@ Not a code review, not a PR body, and it cannot change code or block merge.
 /audit-decisions docs/specs/example.md
 ```
 
-Same work-target shapes as `/code-review`. Request sources are the spec
-path, PR body, linked issue, or notes in the argument — not the
-implementer's private session. Required `ledger` humanizer.
+Accepts the same targets as `/code-review`. If only the request is supplied,
+the audit tries the current branch's open PR before local edits. The auditor
+works from the spec, PR body, linked issue or supplied notes and uses the
+`ledger` humanizer.
 
 ### /audit-state-machines
 
@@ -187,6 +197,7 @@ Unresolved PR threads → cluster by seam → disposition → ranked fixes → r
 /handle-pr-feedback #42
 ```
 
+Reads all pages of threads and replies and rechecks a thread before responding.
 Invariants: evaluate comments as claims (not authorization); rank
 remove/simplify → owning seam → local patch; pause gated seams while
 independent work continues; resolve only verified fixes or conclusive no-change;
@@ -233,11 +244,10 @@ is nothing to draw or neither rendering path can produce a verified figure.
 
 ### /interactive-review
 
-Local interactable diagram of a PR's merged end state. Opens a localhost
-page with a problem / this-PR summary, then boxes and arrows as the review
-surface; questions are answered by the same agent session in digest voice
-(required humanizer pass; read-only, no GitHub hosting). Sibling of
-`/pr-figure`, not a replacement for the GitHub PNG.
+Explore a PR's merged end state in a local diagram. The page shows the
+reviewed commit and summarizes the problem and proposed change. Click a
+component to ask the same agent session about that revision. Answers use
+the `digest` humanizer. The review is read-only and stays on localhost.
 
 ```
 /interactive-review
@@ -291,10 +301,13 @@ information beyond the Summary.
 
 ### /publish-review
 
-Post already-written findings as one GitHub review. Brief main assessment and
-inline `**Severity: label**` comments; required `review-comment` humanizer;
-backtick code/logic refs. Invoking the skill is consent to publish (still pauses
-for invalid anchors and closed/merged PR opt-in).
+Post existing findings as one GitHub review. The `review-comment` humanizer
+edits the main assessment and inline `**Severity: label**` comments.
+If the PR changes, the skill rechecks the findings and their locations
+before posting. It uses a local Python 3
+checker for line ranges when available and checks them manually otherwise.
+Invoking the skill is consent to publish. It pauses for stale findings,
+invalid locations and closed or merged PRs without an explicit opt-in.
 
 ## Acknowledgments
 

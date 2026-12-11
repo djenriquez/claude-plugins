@@ -1,14 +1,14 @@
 ---
 name: publish-review
 description: "Publish existing code-review findings as one GitHub PR review with inline comments (required humanizer pass in review-comment mode). Use when the user says /publish-review, publish the review, leave these as PR comments, post this review on the PR, drop these in as inline comments, or comment on the PR with these findings. Not for generating review findings, replying to existing threads, handling feedback, or one-off conversational comments."
-version: "0.1.6"
+version: "0.1.7"
 license: MIT
 compatibility: "Portable Agent Skills format. Requires a POSIX shell, authenticated GitHub CLI, network access to GitHub, and read/write filesystem access for a temporary JSON payload."
 dependencies:
   - "gh: GitHub CLI, authenticated with permission to write pull request reviews"
   - "POSIX shell"
   - "read/write filesystem access for a temporary JSON payload file"
-allowed-tools: Bash(gh:*) Bash(git:*) Bash(command:*) Bash(rm:*) Bash(cat:*) Bash(test:*) Read Write Skill AskUserQuestion
+allowed-tools: Bash(gh:*) Bash(git:*) Bash(command:*) Bash(rm:*) Bash(rmdir:*) Bash(cat:*) Bash(test:*) Bash(mktemp:*) Bash(python3:*) Read Write Skill AskUserQuestion
 ---
 
 # Publish Review
@@ -31,7 +31,8 @@ Default event is `COMMENT`. Use `REQUEST_CHANGES` only when a finding is
 - **Optional closed-PR opt-in**: `--include-closed` / `allow_closed: true`
   required before posting on a closed or merged PR.
 
-Stop if the findings list is empty.
+Carry the reviewed PR URL and base/head SHAs from the review when available.
+Stop if the findings list is empty or belongs to a different PR.
 
 ## Comment contracts
 
@@ -75,89 +76,31 @@ gh auth status >/dev/null 2>&1 || {
 }
 ```
 
-Use a temporary file for the JSON payload. Prefer `mktemp` when available, but do not require it:
+## Resolve the PR and check the evidence
+
+Load `references/github-pr-workflow.md` from the plugin root. Resolve the
+base repository, PR number, state, base name and both SHAs. Require explicit
+closed-PR opt-in for closed or merged PRs. Use `headRefOid` for `$sha` and the
+payload's `commit_id`. Stop if either revision is unknown.
+
+If the supplied review lacks revision information or the target changed,
+read the current diff and enough surrounding code to confirm each supplied
+claim. A valid line number alone cannot tell you whether a bug was fixed.
+Surface stale or unverifiable findings for the user to drop or revise.
+Do not silently change the substance or location of a finding.
+
+Draft and humanize the main body and inline comments per Comment contracts.
+Use private temporary files for the payload and patches. Keep their paths
+across tool calls and clean up both files and the directory on every exit.
 
 ```sh
-if command -v mktemp >/dev/null 2>&1; then
-  tmpfile=$(mktemp "${TMPDIR:-/tmp}/publish-review.XXXXXX") || exit 1
-else
-  i=0
-  while :; do
-    tmpfile="${TMPDIR:-/tmp}/publish-review.$$.${i}"
-    (umask 077 && set -C && : > "$tmpfile") 2>/dev/null && break
-    i=$((i + 1))
-    test "$i" -lt 100 || exit 1
-  done
-fi
+work=$(mktemp -d "${TMPDIR:-/tmp}/publish-review.XXXXXX") || exit 1
+tmpfile="$work/review.json"
+patches="$work/files.jsonl"
 ```
 
-Remove the temp file after the API call succeeds or fails.
-
-## Resolve The PR
-
-Normalize the PR reference:
-
-- URL like `https://github.com/OWNER/REPO/pull/123`: use `OWNER/REPO` and `123`.
-- `#123` or `123`: use that number. Resolve `OWNER/REPO` from the current checkout with `gh repo view --json nameWithOwner --jq .nameWithOwner`, or from the PR's `url` as below.
-- No reference: try the current branch's open PR. `gh pr view` has no base-repository field, so read `OWNER/REPO` from the PR `url`, which always names the base repository:
-
-```sh
-gh pr view --json number,url \
-  --jq '.url | capture("github\\.com/(?<repo>[^/]+/[^/]+)/pull/(?<number>[0-9]+)") | "\(.repo) \(.number)"'
-```
-
-If no PR can be resolved, prompt for a PR reference.
-
-Fetch PR metadata:
-
-```sh
-gh pr view "$number" --repo "$owner/$repo" \
-  --json state,mergedAt,isDraft,url,number
-```
-
-If the PR is closed or merged, warn and require explicit closed-PR opt-in before proceeding.
-
-Fetch the latest commit SHA and stop if it is missing:
-
-```sh
-sha=$(gh pr view "$number" --repo "$owner/$repo" \
-  --json commits --jq '.commits[-1].oid // empty')
-test -n "$sha" || {
-  printf '%s\n' 'Cannot publish review: this PR has no commits.'
-  exit 1
-}
-```
-
-GitHub anchors review comments to a commit. Do not reuse a cached SHA.
-
-## Validate Diff Anchors
-
-Fetch the diff once for validation:
-
-```sh
-gh pr diff "$number" --repo "$owner/$repo" > "$diff_file"
-```
-
-Verify every finding before publishing:
-
-- Match the finding's `path` to a `diff --git` file section.
-- Parse hunk headers like `@@ -old_start,old_count +new_start,new_count @@`.
-- Track new-file line numbers through the hunk. A space line and a `+` line advance the new-file line. A `-` line does not.
-- A single-line finding is valid only if its `line` appears in that file's hunk as a `+` line or context line.
-- A range finding is valid only if every line from `start_line` through `line` is valid in the same file hunk.
-- Do not anchor to deleted-only lines. If the caller needs to comment on removed code, ask whether to convert the point into a top-level review note.
-
-When a line is not in the diff, do not silently shift it. Surface the invalid anchor and the nearest valid line in the same file:
-
-```text
-Cannot anchor path/to/file.go:84. Closest valid diff line is 79.
-Choose one: drop this finding, attach to 79, or convert it to the top-level review body.
-```
-
-Only move a comment to the nearest line after explicit user confirmation. If converted to the top-level body, append a short unanchored note such as `path/to/file.go:84: <rewritten body>`.
-
-Draft the main body and inline comments per **Comment contracts**, then run the
-humanizer pass before building the payload.
+If `mktemp` is unavailable, use a fresh private scratch directory from the host.
+In separate shells, pass the resolved paths explicitly.
 
 ## Build The Payload
 
@@ -171,7 +114,7 @@ Default single-line comment shape:
   "event": "COMMENT",
   "body": "<main review body summary>",
   "comments": [
-    { "path": "path/to/file.go", "line": 42, "body": "..." }
+    { "path": "path/to/file.go", "line": 42, "side": "RIGHT", "body": "..." }
   ]
 }
 ```
@@ -182,19 +125,52 @@ For a range comment, include the caller-provided range:
 {
   "path": "path/to/file.go",
   "start_line": 40,
+  "start_side": "RIGHT",
   "line": 42,
+  "side": "RIGHT",
   "body": "..."
 }
 ```
 
-If the target GitHub API requires side fields for line-based comments, use `side: "RIGHT"` and `start_side: "RIGHT"` for comments on added or context lines. Do not use the deprecated `position` path unless the line-based payload fails and the user explicitly agrees to a fallback.
+Use `side: "RIGHT"` on added or context lines. For ranges include
+`start_side: "RIGHT"` too. Omit both start fields for a single line.
 
 Set `event`:
 
 - `COMMENT` by default.
 - `REQUEST_CHANGES` only if a finding is `critical` or `high` and the caller opted into a blocking review.
 
+## Validate diff anchors
+
+Fetch all pages of file patches for this PR. Stop on a failed fetch. When
+Python 3 is available, run the read-only checker on the assembled payload.
+`SKILL_DIR` is the directory containing this `SKILL.md`.
+
+```sh
+gh api --paginate "repos/$owner/$repo/pulls/$number/files?per_page=100" \
+  --jq '.[] | {filename,patch} | @json' > "$patches" || exit 1
+python3 "$SKILL_DIR/scripts/check_anchors.py" "$tmpfile" "$sha" "$patches" || exit 1
+```
+
+Without Python, check the same rules manually. Match the new filename
+exactly. Each hunk's `+start,count` describes the new lines (omitted count
+means one). Count context and additions, skip deletions and no-newline
+markers. A range must fit in one complete hunk. For a missing or incomplete
+patch, check the corresponding hunk in
+`gh pr diff "$number" --repo "$owner/$repo" --color never`.
+
+If an anchor is invalid, show the path, line and nearest valid line when
+one exists. Ask whether to move it, drop it or include a short note in the
+main body. Never silently shift a comment or anchor it to a deleted line.
+Rebuild and recheck the payload after any correction. Stop if no findings
+remain. Recompute the event from the remaining findings.
+
 ## Publish
+
+Immediately before posting, reread PR state, base name and both SHAs. If
+anything changed, repeat the state, evidence and anchor checks against the
+new diff and rebuild the payload. If the target keeps moving, stop and
+report the revisions. Do not post an unchecked payload.
 
 Submit one grouped review:
 
@@ -206,16 +182,11 @@ gh api -X POST "repos/$owner/$repo/pulls/$number/reviews" \
 
 Print the returned `html_url` to the user.
 
-## 422 Retry
-
-If GitHub returns HTTP 422:
-
-1. Fetch a fresh SHA with `gh pr view "$number" --repo "$owner/$repo" --json commits --jq '.commits[-1].oid // empty'`.
-2. Replace `commit_id` in the temp payload.
-3. Retry the same `gh api` call once.
-4. If it still fails, stop and surface the API error plus the comment anchors that were submitted. Call out likely causes: stale commit, a line outside the diff, a range crossing hunks, or a comment on a deleted line.
-
-Do not loop on 422.
+On HTTP 422, identify the rejected field or stale revision. Retry once only
+after correcting the cause and repeating the checks above. Never substitute
+a newer commit ID alone. If the cause is unclear or the retry fails, report
+the error and affected anchors. After an ambiguous transport failure check
+the PR for an existing review before resubmitting to avoid duplicates.
 
 ## Boundaries
 

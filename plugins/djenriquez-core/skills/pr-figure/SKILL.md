@@ -32,7 +32,7 @@ Post a `comment` unless the user asks for `body` or `url`.
 
 ## Arguments
 
-`$ARGUMENTS` may include a PR reference (`#N`, `N`, or
+`$ARGUMENTS` may include a PR reference (`#N`, `N`, `OWNER/REPO#N`, or
 `https://github.com/OWNER/REPO/pull/N`) and a placement (`comment`, `body`,
 `url`). If the PR is omitted, use the current branch's PR (see
 `references/github-pr-workflow.md`). Do not guess a number from recent
@@ -41,14 +41,12 @@ different repository.
 
 ## Process
 
-1. Resolve the PR and its `OWNER/REPO` from the URL or `gh pr view --repo`.
-   Use the PR's base repository, including for fork PRs. A local checkout of
-   that branch is optional for figure-only work. Read its visibility before
+1. Load `references/github-pr-workflow.md` and resolve the PR, including
+   the base repository for fork PRs. Read its visibility before
    hosting. If the user requires a non-public figure and the repository is
    public, keep the figure local.
-2. Load title, body, changed files, and the base-branch diff (`gh pr diff`
-   or `git diff <base>...HEAD` when that checkout is the PR head). Ground the
-   prompt only in that evidence.
+2. Read the title, body, changed files and diff at the resolved revisions.
+   Ground the prompt only in that evidence.
 3. Load `references/pr-figure.md`. Skip when that reference says to skip.
 4. Record the required actors and directed edges from that evidence, then
    fill the prompt skeleton. Generate once and verify every arrow's source,
@@ -56,7 +54,9 @@ different repository.
    failed candidate at most. If it still fails, render the same graph with
    code using the reference's deterministic fallback. Inspect the final PNG
    before upload; fewer mistakes is not a passing result.
-5. Copy the file to `$TMPDIR` / `/tmp`. Upload from the `djenriquez-core`
+5. Recheck the PR revisions before uploading. If they moved, update the
+   graph and redraw only if the flow changed. Copy the file to a temporary
+   directory. Upload from the `djenriquez-core`
    plugin root:
 
    ```sh
@@ -72,8 +72,9 @@ different repository.
    widen permissions. Follow the reference's response to an exposed private
    attachment. Do not use public hosting fallbacks or scrape GitHub cookies.
 7. Deliver:
-   - `comment`: `gh pr comment --repo OWNER/REPO` with `![title](url)` and a
-     one- or two-sentence `pr-reply` note. Not a commit.
+   - `comment`: apply `skills/humanizer/SKILL.md` in `pr-reply` mode to the
+     short note. Post it with `![title](url)` via
+     `gh pr comment "$number" --repo "$owner/$repo" --body-file -` on stdin.
    - `body`: return `![title](url)` for the user to embed. For a private or
      internal repository, say first that GitHub serves a body image through a
      signed URL that Slack unfurls of the PR expose to secret scanners, and

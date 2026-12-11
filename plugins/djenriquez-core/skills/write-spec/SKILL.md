@@ -34,13 +34,18 @@ the repo file wins for content written into that repository.
 
 ## Resolve the mode
 
-- `$ARGUMENTS` is a path to an existing spec file: **rewrite mode** — restructure that spec for human readability.
+- When asked to rewrite an existing spec or given just its path, edit that
+  file in place unless the user requests another destination. A spec cited
+  as background for a new design stays unchanged.
 - Otherwise: **author mode** — write a new spec from `$ARGUMENTS` and the conversation (a design discussion, interview, or investigation is the primary source). If neither contains a clear goal, ask what to spec.
 
 ## Author mode
 
 1. **Gather context.** Use the conversation first. Explore the codebase to fill gaps and to verify every file, symbol, and behavior claim the spec will make — an unverified `file:line` reference is worse than none. If writing the spec would require guessing an important product decision, ask; if the uncertainty is minor, record an explicit assumption and continue.
-2. **Name the file.** Kebab-case, 3–6 words derived from the goal, under `docs/specs/` (create the directory if needed). When the spec originates from an issue or ticket, derive the name from its title and record the reference in the spec header.
+2. **Name the file.** Use an explicit destination when supplied. Otherwise
+   choose a free kebab-case name under `docs/specs/` (3–6 words from the goal
+   or issue title). Create the directory if needed. Record the source ticket
+   in the header when there is one.
 3. **Draft per the style reference.** Narrative layer on top, implementation appendix at the bottom. Everything an implementer needs survives — demoted, not deleted.
 4. **Structural sanity pass.** Only if the spec introduces new packages or modules: load `<plugin-root>/references/structure-standards.md` (plus `<plugin-root>/references/structure-standards-go.md` when the target repo has a root `go.mod`) and validate the proposed shape. Make each new package's responsibility, exports, and separation legible in the Design section; redesign before presenting if a package fails a standard.
 5. **State-machine pass.** If the design introduces or changes a lifecycle, status, phase, retry or cancellation flow, or persisted state: load `<plugin-root>/references/state-machines.md` and name each machine in the Design section — its states, allowed transitions and guards, terminal states, and what happens on an invalid transition. Any field or flag whose meaning changes over time names its machine there, or is split until it no longer needs one. A lifecycle the spec leaves implicit has to meet the reference's acceptable case on the record, not by omission.
@@ -55,7 +60,10 @@ the repo file wins for content written into that repository.
 
 1. Read the existing spec fully. Inventory every technical fact it contains — constraints, code references, mappings, decisions. Nothing may be lost, only moved.
 2. Restructure it into the style reference's layered form: distill the narrative, move implementer detail into the appendix, add diagrams and decision tables where the reference calls for them.
-3. Verify code references still hold before carrying them into the appendix; drop or fix stale ones and note the verification point.
+3. Verify code references and record the revision or date. Update a moved
+   reference when verified. If the current code contradicts a requirement,
+   preserve the requirement and flag the discrepancy. Keep unverified claims
+   labeled so a rewrite cannot silently change a design decision.
 4. Run the completeness and readability pass — the fact inventory from step 1 is the gathered context to diff against — then the required `spec-narrative` humanizer pass on the narrative layer only. Present the rewrite alongside a short note listing anything you corrected or flagged as stale.
 
 ## Harness notes

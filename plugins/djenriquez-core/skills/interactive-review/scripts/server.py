@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import queue
+import re
 import secrets
 import sys
 import tempfile
@@ -120,6 +121,9 @@ def validate_graph(data: Any) -> dict[str, Any]:
     if not isinstance(pr.get("number"), int) or pr["number"] <= 0:
         raise GraphError("pr.number must be a positive integer")
     _require_str(pr.get("title"), "pr.title")
+    head_sha = _opt_str(pr.get("head_sha"), "pr.head_sha")
+    if head_sha and not re.fullmatch(r"[0-9a-fA-F]{40}", head_sha):
+        raise GraphError("pr.head_sha must be a full GitHub commit SHA")
     layout = graph.get("layout") or "landscape"
     if layout not in {"landscape", "rows"}:
         raise GraphError("layout must be landscape or rows")
@@ -244,6 +248,7 @@ def validate_graph(data: Any) -> dict[str, Any]:
             "url": pr_url,
             "number": pr["number"],
             "title": pr["title"].strip(),
+            **({"head_sha": head_sha} if head_sha else {}),
         },
         "layout": layout,
         "summary": {"problem": problem, "change": change},

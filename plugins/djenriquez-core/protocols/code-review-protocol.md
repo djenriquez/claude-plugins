@@ -78,11 +78,8 @@ treat observations as implied work.
 
 ## Context And Prompt Size
 
-Review the local target whenever possible:
-
-```sh
-git diff <base>...HEAD -- <path>
-```
+Follow the lead's resolved target for every read, including tests and callers.
+See `references/review-targets.md` for commands by target.
 
 For large diffs, pass changed-file inventory and targeted commands instead of pasting the full diff into every prompt. Inline full diffs only when they are small enough that duplication is cheaper than tool-driven exploration.
 
@@ -99,10 +96,11 @@ analysis, not the vocabulary of the comment: name the actual check or function
 instead of an abstract "owning seam" or "contract gap". Use established
 technical terms where precise.
 
-Final review output:
+Final output for a completed review (the invoking skill handles incomplete coverage):
 
 ```markdown
 ## Summary
+- **Target**: <PR URL and reviewed base/head SHAs, or local target>
 - **Risk lane**: L0/L1/L2
 - **Coverage**: <what was inspected>
 - **One-line assessment**: <take>

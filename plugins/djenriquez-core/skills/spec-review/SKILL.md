@@ -42,7 +42,7 @@ cross-review, output).
 - Scale depth to risk; fewest specialists that cover it.
 - Pass paths + section anchors — not large pasted specs/diffs.
 - Specialists load `review-protocol.md` and their `agents/<name>.md`.
-- Binary verdict last: `APPROVED` or `REVISIONS NEEDED`.
+- End completed reviews with `APPROVED` or `REVISIONS NEEDED`.
 - Always report debate status (including explicit skip reason).
 - Spec is not implementation: require constraints, not every detail. Prefer
   few high-signal findings. Explicitly bounded deferrals are not completeness
@@ -50,8 +50,13 @@ cross-review, output).
 
 ## Flow
 
-1. **Gather** — File path, `#N` (issue/PR), URL, `staged`, or conversation.
-   Nearby codebase context only when it aids feasibility/API/ops/structure.
+1. **Gather** — Identify the spec and how every reviewer can read it. For
+   `staged`, use `references/review-targets.md` to read the full indexed spec.
+   For `#N` or a URL, distinguish an issue or PR body from a spec file in
+   the PR. Read files at the PR head per `references/github-pr-workflow.md`.
+   For conversation text or sources a specialist cannot access, pass the
+   relevant sections as labeled data with their anchors. If the intended
+   spec is ambiguous, ask before spawning.
 2. **Risk** — `L0` narrow clarification; `L1` feature/API/meaningful choices;
    `L2` architecture, new module/service, public API, data model, security,
    production reliability, cross-team.
@@ -59,10 +64,11 @@ cross-review, output).
    feasibility, api, operations, scope, complexity, structure only when the
    risk warrants. `L0`: clarity+completeness unless another domain is obvious.
    `L2`: all *relevant* specialists, not every specialist.
-4. **Spawn** — Each prompt: risk lane, repo + spec paths, section anchors,
+4. **Spawn** — Each prompt: risk lane, repo + resolved spec source, section anchors,
    load protocol + agent file, return Phase 1 findings as final body. Parallel
-   when supported. Retry a failed reviewer once; continue only if that
-   specialist is not required for the lane.
+   when supported. Retry a failed reviewer once. If a required reviewer or
+   their source remains unavailable, report incomplete coverage and stop
+   without a verdict.
 5. **Cross-review** — Skip `L0`. For `L1`/`L2`, one challenge round on
    contradictions, high-severity needs second view, or clear ownership
    mismatches. Lead arbitrates. Harness follow-up patterns live in

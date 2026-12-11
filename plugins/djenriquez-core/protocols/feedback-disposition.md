@@ -193,8 +193,10 @@ and the total pull request. Split each range into:
 
 Use repository conventions to classify paths. Count ambiguous paths as
 production. Use `git diff --numstat <start-sha>` for the current operation and
-`git diff --numstat <pr-base-sha>` for the total pull request so uncommitted
-changes are included.
+`git diff --numstat <pr-base-sha>` for the total pull request, using the
+merge base recorded at setup. These include tracked edits and staged files.
+Include any new files the fix created by staging their explicit paths before
+counting or reporting their additions separately.
 
 List mechanisms added, widened, and removed for each range. A net line reduction
 does not prove that the change is simpler. If the implemented diff adds or

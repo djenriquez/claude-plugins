@@ -61,11 +61,12 @@ Unqualified `references/` is the plugin root.
 
 ## Process
 
-1. Resolve the PR (`references/github-pr-workflow.md`). Prefer the PR’s
-   `OWNER/REPO`. Checkout is optional.
-2. Gather title, body, changed files, and the base-branch diff (`gh pr diff`
-   or `git diff <base>...HEAD` when this checkout is the head). Read the
-   most important core files (not a test/config dump).
+1. Resolve the PR and record its base and head SHAs per
+   `references/github-pr-workflow.md`. Keep the checkout untouched.
+2. Gather the title, body, changed files and diff at those revisions.
+   Read the core files at the recorded head. Store its full SHA in
+   `graph.json` as `pr.head_sha`. Use that same head for panel answers so
+   the evidence matches the diagram even after another push.
 3. If `pr-figure` would skip for nothing to draw, say so and stop.
 4. Fill the `pr-figure` prompt skeleton from that evidence (actors with
    nested internals, both arrow bands, annotations, do-not-draw). Map it
@@ -105,8 +106,9 @@ Unqualified `references/` is the plugin root.
 
 ## Answer a turn
 
-`node_id` is the scope; `null` is the whole change. Use `Read` / `Grep` /
-`Glob` / `gh` as needed. Post status while working, then the answer:
+`node_id` scopes the question to a component. `null` covers the whole change.
+Read files at the diagram's revision per `references/github-pr-workflow.md`.
+Post status while working, then the answer:
 
 ```sh
 curl -sS -H "Authorization: Bearer $TOKEN" \

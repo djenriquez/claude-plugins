@@ -44,9 +44,8 @@ explanations and point walkthroughs; `review-comment` mode for comment drafts).
 
 ## Load
 
-Resolve `owner/repo` and the number from the target. Read the PR with
-`gh pr view <N> --repo <owner/repo> --json baseRefName,state,body,statusCheckRollup,comments,reviews`
-and inline review threads with
+Resolve the PR per `references/github-pr-workflow.md`. Include
+`body,statusCheckRollup,comments,reviews` in the metadata and read inline comments with
 `gh api --paginate repos/<owner>/<repo>/pulls/<N>/comments`. Work in a
 checkout of that repository; if the current checkout is a different one, ask
 for the right path.
@@ -60,27 +59,26 @@ git fetch <remote> +pull/<N>/head:refs/guided-review/<N>/head \
   +refs/heads/<base>:refs/guided-review/<N>/base
 ```
 
-Record both SHAs and review `git diff <base-sha>...<head-sha>`, the same diff
-GitHub's Files changed view shows. File-reading and search tools see the working
-tree, not the PR, so read at the head with `git grep -n '' <head-sha> -- <path>`
-and search with `git grep -n <pattern> <head-sha>`; both print the line numbers
-citations need.
+Match both fetched SHAs to the PR metadata. Refresh if they differ. Use
+`references/review-targets.md` for all reads at the reviewed head. Record
+the GitHub base and any different comparison base chosen below.
 
-When the base is not the default branch, the PR is stacked on the
-same-repository PR whose head is that branch
-(`gh pr list --repo <owner/repo> --head <base> --state all --json number,state,isCrossRepository`;
-ignore cross-repository matches). Name that parent PR. If the PR does not sit on
-the base tip (`git merge-base --is-ancestor <base-sha> <head-sha>`), tell the
-user the stack needs a restack; until then the diff can include the parent's
-old commits.
+For a non-default base, look for an open parent with
+`gh pr list --repo <owner/repo> --head <base> --state open --json number,headRefOid,isCrossRepository`.
+Name a parent only for a unique same-repo match at the base SHA. A release
+branch can also be a base. Without evidence of a stack, use the actual PR
+base. For a confirmed stack, flag a missing parent tip
+(`git merge-base --is-ancestor <base-sha> <head-sha>` exits 1) and check for
+old parent commits in the diff before recommending a restack.
 
-If a parent recorded in an earlier round has merged and GitHub retargeted the
-PR to the default branch, a diff against that branch also carries the parent's
-squashed changes. Fetch the parent's final head as the base instead
-(`+pull/<parent>/head:refs/guided-review/<N>/base`) and tell the user the PR
-needs a restack.
+After a parent merges and GitHub retargets the PR, check whether its squashed
+changes still appear in the child diff. Only if they do and the parent's
+final head is an ancestor of the child, compare against that head
+(`+pull/<parent>/head:refs/guided-review/<N>/parent`). Explain the difference
+from GitHub's diff. Once restacked, use the actual base again.
 
-Read the diff by concern. Generated code only needs a check that it matches its
+Read `git diff <comparison-base-sha>...<head-sha>` by concern. Use this range
+for the background review too. Generated code only needs a check that it matches its
 source. Before listing points, gather what this review should build on:
 
 - The user's stated design principles and terminology, from persistent memory,
@@ -96,12 +94,13 @@ it runs. Run it in a fresh agent that does not share this conversation, so its
 findings are not anchored on the discussion, and that can run skills and spawn
 `/code-review`'s own reviewers (`references/harness-adapters.md`, Agents And
 Teams and Compatibility Rule): in Claude Code a general-purpose agent rather
-than `Explore`, in Codex `spawn_agent` with `fork_context: false` rather than
-`explorer`. Tell it to stay read-only and not to run external-model debate,
-since it cannot ask the user during the run, and give it the repository path,
-the range, and `owner/repo` with the PR number for the description and checks.
-Record the head SHA it reviewed. If no such agent is available, or the run ends
-without code-review's final `## Verdict:` line, tell the user and continue
+than `Explore`, in Codex a fresh agent per the adapter. Tell it to stay
+read-only and skip external-model debate because it cannot ask the user
+during the run. Give it the repository path, the range and `owner/repo`
+with the PR number for the description and checks.
+Check the returned target against the requested range. If no such agent is
+available, the range differs, or the run ends without code-review's final
+`## Verdict:` section, tell the user and continue
 without it, so a failed review is never mistaken for a clean one; running the
 review in this conversation would lose its independence.
 
@@ -169,8 +168,10 @@ Draft one plain PR comment per agreed point.
 - Apply the humanizer pass in `review-comment` mode, then show the draft and
   stop.
 
-On approval, re-fetch the head as in Load. If it moved, recheck every cited
-line; when a citation changed, show the updated draft before posting. Post with
+On approval, refresh the PR as in Load. If either revision or the comparison
+base changed, recheck the claim and its citations. A fix elsewhere can
+invalidate a point even when the cited line stayed put. Drop a resolved
+point with an explanation. Get approval again for any changed draft. Post with
 `gh pr comment <N> --repo <owner/repo> --body-file <file>`, writing the body to
 a temporary file, and give the user the comment URL.
 
@@ -192,7 +193,8 @@ the base gained in between. Check each posted point against the code and report
 it as addressed, partly addressed, or not addressed, with evidence, before
 reviewing new changes. Rerun the background review on the new range when the
 author's changes go beyond fixes to points already discussed. Approve
-(`gh pr review <N> --repo <owner/repo> --approve`) only when the user asks.
+(`gh pr review <N> --repo <owner/repo> --approve`) only on explicit request
+and after confirming the current head and base still match the review.
 
 ## Stops
 

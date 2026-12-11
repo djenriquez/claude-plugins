@@ -65,7 +65,7 @@ Use fresh, read-only agents for review work. Map spawn tools by harness:
 |---------|-------------------|--------------------------|
 | **Claude Code** | `Agent` (named `Task` in older releases) / team primitives (`TeamCreate`, `TaskCreate`, …) with agent definitions under `<plugin-root>/agents/` | Lead `SendMessage`; specialists may wait for challenges when team tools exist |
 | **Cursor** | `Task` with registered `subagent_type` matching `*-reviewer` names (`clarity-reviewer`, `completeness-reviewer`, `api-reviewer`, `feasibility-reviewer`, `operations-reviewer`, `product-reviewer`, `scope-reviewer`, `complexity-reviewer`, `structure-reviewer`, …) | One-shot return to the parent. Lead collects Phase 1 output, then spawns a **second** Task (prefer `resume` when available) with only disputed findings. Do not expect idle wait / `SendMessage` |
-| **Codex** | `spawn_agent`; prefer `agent_type: "explorer"` for read-only review unless another skill must run; `fork_context: false` when the review must be unbiased | Follow-up input or second spawn; Claude `TeamCreate` / `TaskUpdate` map to local plan notes unless explicit team tools exist |
+| **Codex** | Use the available `spawn_agent` schema. For fresh context use `fork_turns: "none"` or `fork_context: false`, whichever the tool exposes. State the read-only constraint in the prompt. | Send a follow-up or spawn a second agent with just the disputed findings. |
 
 Claude Code `SendMessage` / “wait for cross-review / do not exit” are **not** portable. In Cursor and other one-shot Task harnesses, the specialist’s Phase 1 **final response body** is the deliverable; the lead owns orchestration.
 
@@ -74,15 +74,15 @@ When a harness registers `*-reviewer` types, pass a tight prompt (paths, risk la
 Decision audit (`audit-decisions`) is one fresh read-only spawn, not a
 specialist team and not a same-session self-audit. Cursor has no registered
 `decision-auditor` type — use `explore` or `generalPurpose` and require the
-agent to load `<plugin-root>/protocols/decision-audit-protocol.md`. Codex:
-`fork_context: false`. If spawn is unavailable, the skill stops; do not
-author the ledger in the parent session.
+agent to load `<plugin-root>/protocols/decision-audit-protocol.md`. If a
+fresh spawn is unavailable, the skill stops. Never author the ledger in
+the parent session.
 
 ## Prompt Construction
 
 Sub-agents only see what their prompt or accessible tools provide. Prefer this order:
 
-1. Give the repository path, base branch, and changed-file inventory.
+1. Give absolute repo and plugin roots, the resolved target and changed-file inventory.
 2. Tell the agent which local commands to run for targeted diffs or files.
 3. Inline small content only when it is cheaper than forcing discovery.
 4. Avoid pasting large full diffs or full specs into every specialist prompt.
