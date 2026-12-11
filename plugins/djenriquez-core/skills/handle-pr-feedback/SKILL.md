@@ -43,11 +43,15 @@ Target: `$ARGUMENTS`. Load from plugin root:
 
 ## Flow
 
-1. **Setup** — Resolve/checkout open PR; stop if dirty or diverged. Record
-   `feedback_start_sha` and `pr_base_sha`. Read description, linked context, and
-   `origin/<base>...HEAD`.
-2. **Fetch** — Unresolved `reviewThreads` via GitHub GraphQL (thread id, first
-   comment `databaseId`, body, path, line, hunk, author). Stop if none.
+1. **Setup** — Follow "Work on an existing PR branch" in the GitHub reference.
+   Record the head as `feedback_start_sha` and the merge base as `pr_base_sha`.
+   Read the description, linked context and `origin/<base>...HEAD`.
+2. **Fetch** — Page through GitHub GraphQL `reviewThreads` until
+   `pageInfo.hasNextPage` is false. For each unresolved thread, read all
+   pages of comments, including replies that correct the original claim.
+   Keep the thread ID for resolution and the first comment's `databaseId`
+   for replies, plus bodies, paths, lines, hunks and authors. Report any
+   incomplete fetch. Stop as empty only after checking every page.
 3. **Triage** — Disposition each cluster (`FIX NOW` / `NO CHANGE` /
    `NEEDS DECISION`). Show one line per independent disposition; full decision
    packet for gated clusters. Pause gated seams.
@@ -57,14 +61,17 @@ Target: `$ARGUMENTS`. Load from plugin root:
    risk. Inspect `git diff --numstat` from `feedback_start_sha` and
    `pr_base_sha`. Soft size → ask before commit; gated mechanism growth →
    reclassify `NEEDS DECISION` before commit/push.
-6. **Commit/push** — One conventional commit of explicit paths when code
-   changed; rebase-pull only when safe; normal push. No empty commit for
-   all-`NO CHANGE`.
-7. **Reply/resolve** — Load `skills/humanizer/SKILL.md` and apply `pr-reply`
-   on the first comment. Answer with the change or reason for no change,
+6. **Commit/push** — When code changed, commit explicit paths once with a
+   conventional message. Recheck the PR, push and confirm the new remote
+   head per the GitHub reference. Skip commit and push for all-`NO CHANGE`.
+7. **Reply/resolve** — Confirm the expected head and re-read the thread.
+   Skip resolved threads and reassess new comments before acting. Apply
+   `skills/humanizer/SKILL.md` in `pr-reply` mode to each reply. Reply to the
+   first comment with the change or reason for no change,
    usually in one or two sentences; keep evidence needed to explain a
-   disagreement. Resolve after verified fix or conclusive no-change. Do not
-   reply/resolve gated threads until the user decides.
+   disagreement. Resolve only after a successful reply and verified fix or
+   conclusive no-change. If resolution fails, keep the reply ID to avoid
+   duplicating it on retry. Leave gated threads untouched until the user decides.
 
 Work through every step for every independent cluster before reporting. A
 triage table or a fixed first cluster is progress, not the end of the run;

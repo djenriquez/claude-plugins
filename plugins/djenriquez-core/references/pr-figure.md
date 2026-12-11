@@ -242,8 +242,11 @@ Skip upload and use the commit fallback only when:
 - Upload returns a non-201 and the PR already contains a doc/spec asset path
   for this figure.
 
-Commit fallback (explicit path only; working tree must otherwise be clean):
-add the PNG next to the spec/doc, push, and use a blob URL at the pushed
+The default placement authorizes an attachment only. Use the commit fallback
+only when the user also authorizes committing the PNG. Follow "Work on an
+existing PR branch" in `references/github-pr-workflow.md` so a URL from a
+different repository cannot cause a commit in the current checkout.
+Add only the PNG next to the spec/doc, push, and use a blob URL at the pushed
 commit (`https://github.com/<owner>/<repo>/blob/<sha>/<path>?raw=true`).
 Do not invent a new binaries directory on a code PR. Do not force-push.
 Do not `git add -A`.

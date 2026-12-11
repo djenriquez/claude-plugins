@@ -433,7 +433,8 @@ Give each agent paths, not file contents:
 
 - its directory, its group file, and its scene ids;
 - `<work>/narration.json` (its scenes' beats, titles, sources, and `visuals`)
-  and the source under `<work>/inputs/`, or the PR to read;
+  and the source under `<work>/inputs/`, or the PR URL, recorded revisions
+  and commands for reading at the recorded head;
 - `src/lib.tsx`, `src/examples.tsx`, and the finished first scene as the
   style to match;
 - the Beat timing, Scene design, QA loop, and Fact pass sections of

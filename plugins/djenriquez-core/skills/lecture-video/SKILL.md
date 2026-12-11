@@ -103,9 +103,11 @@ voice, and a style preview (Process, With `--review`).
 ## Process
 
 1. **Read the source** fully (PDF pages in chunks). For a PR, load it as
-   `references/github-pr-workflow.md` describes: title, body, changed files,
-   and the base-branch diff; a checkout is optional. Read the ledger if
-   given. Inventory the problem, flows, failure cases, lifecycles, plans,
+   `references/github-pr-workflow.md` describes. Keep the reviewed head SHA
+   with the title, body and diff. Give scene agents the same revision.
+   Check a supplied ledger's target before attributing its decisions. Flag
+   mismatches and use only claims supported at this revision.
+   Inventory the problem, flows, failure cases, lifecycles, plans,
    decisions, verified and unverified claims, and open questions, each with
    its source location.
 2. **Outline** scenes along the story arc (reference, Story arc): one concept
@@ -178,9 +180,9 @@ Not verified: <for example full playback, pronunciation of specific terms>
   concurrently.
 - Codex: view stills with the image viewer tool. Run the render as a
   long-running command and poll its log. Use `$TMPDIR/lecture-<slug>` as
-  `<work>` when no scratchpad is provided. Spawn parallel scene agents with
-  `spawn_agent` (a write-capable agent, `fork_context: false`) and wait for
-  all of them. Installs and model downloads need network access, and
+  `<work>` when no scratchpad is provided. Spawn a fresh write-capable agent
+  per group in parallel (`references/harness-adapters.md`) and wait for all
+  of them. Installs and model downloads need network access, and
   creating the environment cache needs write access outside the workspace;
   request them when the sandbox blocks them.
 - Without a way to spawn agents, design every scene yourself.

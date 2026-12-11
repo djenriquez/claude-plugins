@@ -75,7 +75,8 @@ with sediment.
 
 ## Setup
 
-Checkout the open PR. Record `review_base_sha`, `pr_base_sha`, refs,
+Follow "Work on an existing PR branch" in `references/github-pr-workflow.md`.
+Record the initial PR head as `review_base_sha`, the merge base as `pr_base_sha`, refs,
 changed-file inventory, empty `fixed_seams`, `fix_mutation_turns=0`, and the
 detected verification command (or `no test suite detected`).
 
@@ -83,10 +84,11 @@ detected verification command (or `no test suite detected`).
 
 Each turn:
 
-1. **Review** — Fresh reviewer/skill; inventory + targeted
-   `git diff origin/<base>...HEAD -- <path>`; after prior fixes also
-   `git diff "$review_base_sha"...HEAD`. Findings by severity + separate
-   Observations.
+1. **Review** — Record the local head SHA. Give a fresh reviewer the exact SHA range for
+   `origin/<base>...HEAD` and the inventory. Pass the PR number only for
+   context. After fixes also inspect `git diff "$review_base_sha"...HEAD`.
+   A missing verdict, incomplete review or mismatched range counts as a
+   failed review. Keep Observations separate from findings.
 2. **Triage** — Revalidate blockers via `code-review-protocol.md` and
    `feedback-disposition.md`. Cluster by root cause/seam → `FIX NOW` /
    `NO CHANGE` / `NEEDS DECISION`. Same-seam after a prior fix →
@@ -121,10 +123,15 @@ changes, one more fresh review before push.
 
 ## Squash and push
 
-Push only on clean review (and clean post-debate final if required), no
-unexplained mechanism growth, clean tree, and `review_base_sha..HEAD` containing
-only this run's commits. Soft-reset squash → one commit → pull --rebase →
-re-verify if needed → normal push. Never `--force` / `--force-with-lease`.
+Require a clean review (including any required post-debate review), explained
+growth and a clean tree at the reviewed head. Recheck the remote PR against
+the revisions recorded at setup. If `review_base_sha..HEAD` is empty, finish
+without a commit or push. Otherwise prove it contains only this run's commits.
+Save the reviewed tree ID with `git rev-parse 'HEAD^{tree}'`. Squash multiple
+commits with a soft reset to `review_base_sha` and one commit. Push normally
+only if the parent is `review_base_sha` and the tree still matches. Changed
+content requires verification and another fresh review. Never force-push
+or rebase after the final review.
 
 ## Summary
 

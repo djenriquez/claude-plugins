@@ -17,7 +17,11 @@ allowed-tools:
 
 Publish completed branch work as a PR, or refresh the current branch's existing PR. Treat `$ARGUMENTS` as extra drafting context such as linked issues, incident notes, or validation evidence.
 
-Load `references/github-pr-workflow.md` before making branch or PR decisions. Load `references/pr-description-style.md` when drafting the body. Load `skills/humanizer/SKILL.md` (`pr-body` mode) for shared writing rules and the required pass before publishing.
+Resolve the following paths from the installed plugin root (the directory
+containing `skills/`, `references/` and `protocols/`). Load
+`references/github-pr-workflow.md` before branch or PR decisions,
+`references/pr-description-style.md` when drafting and
+`skills/humanizer/SKILL.md` (`pr-body` mode) before publishing.
 
 The PR body is for humans. If a busy reviewer cannot understand the change from the Summary, the body is not done.
 
@@ -44,8 +48,16 @@ The PR body is for humans. If a busy reviewer cannot understand the change from 
 
 ## Workflow
 
-1. Discover: status, current/default branch, merge-base commits/diff, current PR.
-2. Stop for safety cases in `references/github-pr-workflow.md`.
+1. Check status and identify the local branch, push destination, default
+   branch and any open PR matching the head repository and branch. A
+   missing PR is the create path. Never push directly to the default branch.
+2. Apply the safety rules in `references/github-pr-workflow.md`. Check the
+   remote feature branch if it exists. Stop if its tip is missing from local
+   history. Fetch the existing PR's base. For a new PR, fetch the requested
+   base or the repository's default branch.
+   Draft from the merge-base diff to local `HEAD`, including unpushed commits.
+   Stop on an empty diff. On refresh, keep issue links, reviewer notes and
+   template sections that still apply.
 3. Gather only framing that changes the body (issues, evidence, affected users).
 4. Draft title (<70 chars) and body via `references/pr-description-style.md`;
    rewrite journey-relative phrasing; join hard-wrapped prose into unbroken
@@ -54,9 +66,12 @@ The PR body is for humans. If a busy reviewer cannot understand the change from 
    body. Remove repeated ideas across sections, unwrap any remaining hard
    wraps, and re-check the base-branch frame. Optional `technical-writing`
    only for rare long procedure sections.
-6. Push if needed; create or update the PR (`gh pr create` / edit body; retitle
-   only if generated, non-conventional, or over 70 chars).
-7. Print the PR URL.
+6. On refresh, retain the existing title unless generated, non-conventional,
+   or over 70 chars. Print the final title and body. Push the feature branch
+   normally if needed. Create with explicit base and head or edit the
+   matching open PR by number.
+7. Read back the PR URL, base, head SHA, title and body. Report any
+   mismatch before claiming success.
 
 ## Output
 
