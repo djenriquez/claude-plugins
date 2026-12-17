@@ -100,10 +100,10 @@ Final output for a completed review (the invoking skill handles incomplete cover
 
 ```markdown
 ## Summary
+- **One-line assessment**: <what changes for whom and the main concern, if any>
 - **Target**: <PR URL and reviewed base/head SHAs, or local target>
 - **Risk lane**: L0/L1/L2
 - **Coverage**: <what was inspected>
-- **One-line assessment**: <take>
 
 ## Critical
 **`path:line` - Title**

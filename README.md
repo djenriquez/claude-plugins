@@ -1,6 +1,20 @@
 # djenriquez agent plugins
 
-Agent workflow plugins by [@djenriquez](https://github.com/djenriquez), packaged for Claude Code and Codex (Cursor reads the same `SKILL.md` files).
+Understand the software your agents build. Start with what changes for
+people, then explore the decisions, evidence or code as needed.
+
+`djenriquez-core` by [@djenriquez](https://github.com/djenriquez) runs in
+Claude Code and Codex. Cursor reads the same `SKILL.md` files.
+
+| What do you want to know? | Start here |
+| --- | --- |
+| What changes in this PR? | [`/pr-brief`](#pr-brief) |
+| What will we have to support? | [`/decision-brief`](#decision-brief) |
+| Could I answer a customer's question? | [`/teach-back`](#teach-back) |
+| What happens if I change an input? | [`/simulate`](#simulate) |
+| What assumptions have gone stale? | [`/catch-up`](#catch-up) |
+| How do the parts fit together? | [`/interactive-review`](#interactive-review) or [`/lecture-video`](#lecture-video) |
+| Which points should we review together? | [`/guided-review`](#guided-review) |
 
 ## Installation
 
@@ -13,24 +27,21 @@ Agent workflow plugins by [@djenriquez](https://github.com/djenriquez), packaged
 
 ### Codex
 
-Codex marketplace metadata lives at:
+From the root of this checkout, register the local marketplace and install
+the plugin.
 
-```
-.agents/plugins/marketplace.json
-```
-
-The `djenriquez-core` entry points to:
-
-```
-./plugins/djenriquez-core
+```sh
+codex plugin marketplace add .
+codex plugin add djenriquez-core@djenriquez-plugins
 ```
 
-Install `djenriquez-core` from that Codex marketplace entry after this repository is available as a Codex plugin marketplace/source.
+The [marketplace entry](.agents/plugins/marketplace.json) points to
+[`plugins/djenriquez-core`](plugins/djenriquez-core).
 
 ## Skills
 
-Skills are invariant-focused orchestrators. Detailed mechanics live in plugin-root
-`protocols/` and `references/`, alongside `skills/`.
+Examples use slash commands. In Codex, use the installed skill name,
+such as `$djenriquez-core:pr-brief`.
 
 Read-only PR workflows use the requested repository and revision without
 switching branches. Use a full PR URL to identify another repository. For
@@ -38,11 +49,90 @@ local reviews, a `base...head` range includes any unpushed commits at its
 head. A staged review reads files from the Git index, even when the working
 copy has newer edits.
 
+### /pr-brief
+
+Get a short explanation of a PR, including who is affected, what used to
+happen and what might surprise them. The skill checks the diff and surrounding
+code, answers follow-ups at the same revision and leaves the PR untouched.
+It skips background review. Omit the PR to use the current branch's open PR.
+
+```
+/pr-brief #42
+/pr-brief #42 --audience customer-support
+/pr-brief https://github.com/djenriquez/claude-plugins/pull/45 --audience leadership
+```
+
+### /decision-brief
+
+An independent read-only agent explains consequential commitments in order
+of impact. For example, a seven-day deletion policy matters even when the
+spec explicitly requires it. The brief distinguishes documented requirements,
+implementation choices and unresolved questions when the distinction matters.
+A change with no material consequences can get a one-sentence answer.
+
+```
+/decision-brief #42
+/decision-brief staged
+/decision-brief main...feature docs/specs/recovery.md
+/decision-brief docs/specs/interactive-review.md
+```
+
+A spec alone describes a proposal. With a change, the spec supplies context.
+Without a target, the skill tries the current branch's open PR, then local
+changes. It needs a host that can run a fresh agent. It has no merge verdict.
+
+**Upgrading from 0.28.0** — In saved prompts, replace `/audit-decisions` with
+`/decision-brief`. For editing a brief, use `/humanizer digest`. The old
+ledger format and its humanizer mode are gone.
+
+### /teach-back
+
+Practice one real-world question at a time. Predict what happens, then
+compare your answer with the source. The next question adapts to your
+answer. Use `--as` to rehearse stakeholder questions, or add `--faq` to get
+prepared answers and a list of what the evidence leaves open.
+
+```
+/teach-back #42
+/teach-back docs/specs/interactive-review.md --as customer
+/teach-back authentication --as on-call-engineer --faq
+```
+
+### /simulate
+
+Open a standalone local HTML file, change inputs and pin a case for
+comparison. Each result identifies the evidence and whether the outcome
+was observed in an isolated test, modeled from the source or left unknown.
+The page works offline with captured cases. Unexplored combinations stay
+unanswered. Python 3 builds the page in a temporary directory.
+
+```
+/simulate #42
+/simulate docs/specs/interactive-review.md compare closing the tab with pressing Stop
+```
+
+### /catch-up
+
+Find out which expectations to update across a release, time period or
+subsystem. The skill compares committed local history and reconciles
+superseded changes. By default it covers the last seven days through
+local HEAD. It does not check deployment status.
+
+```
+/catch-up since yesterday
+/catch-up since v1.2.0
+/catch-up last week
+/catch-up 4a0ce6e..86a6918 PR diagrams
+/catch-up authentication
+```
+
 ### /write-spec
 
 Human-first design spec: plain-language narrative plus an implementation
 appendix. Rewrites existing specs in place by default and flags conflicts
-between requirements and current code.
+between requirements and current code. The handoff links the complete spec
+and explains the outcome and open choices. Ask for the full text in chat
+when needed.
 
 ```
 /write-spec
@@ -68,7 +158,7 @@ prefer the local skill.
 ```
 
 Modes: `pr-body`, `review-comment`, `digest`, `spec-narrative`, `pr-reply`,
-`ledger`, `narration`, `general`. Callers apply the Process inline by default;
+`narration`, `general`. Callers apply the Process inline by default;
 nested `/humanizer` is optional. See
 `plugins/djenriquez-core/skills/humanizer/SKILL.md` for the full caller-to-mode
 and collision tables.
@@ -81,7 +171,8 @@ AI-tell cleanup when needed.
 
 ### /spec-review
 
-Risk-scaled specialist review → binary `APPROVED` / `REVISIONS NEEDED`.
+See what the proposal changes and which choices still need attention.
+Specialists review the design and report `APPROVED` or `REVISIONS NEEDED`.
 
 ```
 /spec-review path/to/spec.md
@@ -89,19 +180,16 @@ Risk-scaled specialist review → binary `APPROVED` / `REVISIONS NEEDED`.
 /spec-review staged
 ```
 
-L0: clarity + completeness. L1: selected specialists + targeted cross-review.
-L2: all *relevant* specialists; optional debate only for judgment-sensitive
-cases (always report debate status, including skips). Pass paths and section
-anchors — not large pasted specs. Specialists load
-`protocols/review-protocol.md` from the plugin root.
-
-Specialists (add only when risk warrants): clarity, completeness, product,
-feasibility, api, operations, scope, complexity, structure.
+Small changes get clarity and completeness checks. Larger designs bring in
+specialists for the relevant product, feasibility, API, operations, scope,
+complexity or structure questions. The report explains what was checked and
+whether external debate ran.
 
 ### /code-review
 
-Lean staged review: generalist first, specialists only on evidence, debate only
-for high-risk escalation.
+See who the change affects and the main concern first. A generalist reviews
+the change, with specialists added as the evidence warrants. External debate
+is reserved for high-risk escalation.
 
 ```
 /code-review #42
@@ -126,17 +214,12 @@ humanizer pass before presentation.
 
 ### /guided-review
 
-Joint PR review, run one point at a time with the user. Explains the PR in
-plain language and answers concept questions, lists the points that need
-attention with `file:line` evidence, discusses each one, and drafts one plain
-PR comment per agreed point. A fresh `/code-review` runs in the background while
-the PR is explained, and the points start once it returns; its findings join
-them, labeled with their source and severity, and its verdict is not adopted. Say "skip code-review" to run
-without it. Before posting an approved draft, the skill rechecks its claims
-and citations if the PR changed. It checks for a parent PR before treating a
-non-default base as a stack. Later rounds revisit posted points against the
-author's latest commits. Explanations use the `digest` humanizer and drafts
-use `review-comment`.
+Review a PR together, one point at a time. A separate `/code-review`
+runs while the guide explains the change. Say "skip code-review" to skip
+that run. The guide normally waits for the findings before listing points
+with their evidence. You decide what to raise and approve each draft before
+posting. The guide accounts for stacked PRs and rechecks comments after
+new pushes. For just the explanation, use `/pr-brief`.
 
 ```
 /guided-review #42
@@ -146,37 +229,19 @@ use `review-comment`.
 For a hands-off review, run `/code-review` and then `/publish-review` to post
 its findings as one review with inline comments.
 
-### /audit-decisions
-
-Silent-decision ledger for agent-authored work. An independent read-only
-pass lists every choice the spec or request did not prescribe, in plain
-language, least-confident first. The human reads that list and pushes back.
-Not a code review, not a PR body, and it cannot change code or block merge.
-
-```
-/audit-decisions #42
-/audit-decisions staged
-/audit-decisions docs/specs/example.md
-```
-
-Accepts the same targets as `/code-review`. If only the request is supplied,
-the audit tries the current branch's open PR before local edits. The auditor
-works from the spec, PR body, linked issue or supplied notes and uses the
-`ledger` humanizer.
-
 ### /audit-state-machines
 
-Finds the implicit state machines in a codebase, subsystem, or pull request
-— lifecycles encoded in flag clusters, string values, nil-ness, counters, or
-scattered mutations — and gives each one a disposition instead of a flat
-list: `ACT` (make it explicit; no bug needed, only a simpler shape the entry can show), `CONTAIN` (keep the
-shape, add a named cheap guard), `ACCEPT` (leave it implicit, with a revisit
-trigger), or `DELETE` (remove the dead, frozen, or deprecated code or the
-redundant state that holds it). Read-only and session-only: it writes no
-files, is not a code review, and blocks nothing. In a PR review,
-`/code-review`'s state-machine check applies the same reference, and
-`/publish-review` posts its findings. Required `digest` humanizer before
-presenting.
+Find lifecycles spread across flags, counters and other implicit state.
+The read-only report starts with the most consequential lifecycle and
+explains the impact on people using or maintaining it. Each entry gets
+one recommendation.
+
+| Recommendation | What it means |
+| --- | --- |
+| `ACT` | Make the states explicit when a hard trigger applies and the change simplifies the code, even without a bug. |
+| `CONTAIN` | Keep the design and add a specific local check. |
+| `ACCEPT` | Keep the design and name when to revisit it. |
+| `DELETE` | Remove obsolete or redundant state. |
 
 ```
 /audit-state-machines
@@ -191,32 +256,33 @@ state-machine checks in `/write-spec`, `/spec-review`, `/code-review`,
 
 ### /handle-pr-feedback
 
-Unresolved PR threads → cluster by seam → disposition → ranked fixes → reply.
+Group unresolved threads by root cause, apply verified fixes and reply.
+The report leads with outstanding decisions and what the fixes change.
 
 ```
 /handle-pr-feedback #42
 ```
 
-Reads all pages of threads and replies and rechecks a thread before responding.
-Invariants: evaluate comments as claims (not authorization); rank
-remove/simplify → owning seam → local patch; pause gated seams while
-independent work continues; resolve only verified fixes or conclusive no-change;
-required `pr-reply` humanizer; never force-push.
+The skill checks every unresolved thread, commits and pushes verified
+fixes, and replies before resolving threads. It also explains and resolves
+conclusive cases that need no change. Design decisions stay open while
+independent work continues. It never force-pushes.
 
 ### /self-review-loop
 
-Fresh read-only reviews until clean — or a blocked state, not a fake success.
+Run fresh reviews until the PR is clean or the loop is blocked. The
+handoff explains remaining decisions and any changes to expected behavior.
 
 ```
 /self-review-loop #42
 ```
 
-Success requires no unresolved Critical/High after normalization **and** no
-unexplained mechanism growth. A `High` state-machine finding without a bug
-stops for your decision instead of an automatic refactor. Only demonstrated blockers mutate (severity uplift
-for concrete correctness/security/data-loss/contract/verify failures). Cap three
-fix-mutation turns; same-seam second hit → decision; one squashed push; never
-force-push. Prefers local `/code-review`; direct fallback keeps L0/L1/L2.
+Only demonstrated blockers trigger edits. A second blocker in the same
+area or a proposal to restructure a lifecycle without a demonstrated bug
+needs your decision. After three rounds of fixes, continuing requires
+your permission. A clean result requires no unresolved Critical or High
+findings and no unexplained increase in complexity. The skill combines
+its fixes into one commit and never force-pushes.
 
 ### /pr-figure
 
@@ -248,6 +314,8 @@ Explore a PR's merged end state in a local diagram. The page shows the
 reviewed commit and summarizes the problem and proposed change. Click a
 component to ask the same agent session about that revision. Answers use
 the `digest` humanizer. The review is read-only and stays on localhost.
+Open the page within two minutes. Use **Stop** to release the chat immediately.
+If you close the tab, the session can wait an hour for the page to return.
 
 ```
 /interactive-review
@@ -262,7 +330,8 @@ video. Motion graphics are timed to each spoken sentence and explain the
 ideas: requests flow between components, failures happen, states change. Not
 a slide deck read aloud. For AI-generated work, the video also shows the
 decisions made, what was verified and what wasn't, the open questions, and a
-source tag on every scene.
+source tag on every scene. You can include a `/decision-brief` for the
+same revision to supply context about commitments.
 
 ```
 /lecture-video docs/specs/interactive-review.md
@@ -296,8 +365,8 @@ journey. Prose paragraphs (especially Summary) stay as unbroken lines — no har
 wraps for terminal width. No figure in the body: private-repo image URLs
 carry a signed token that Slack unfurls expose. Run `/pr-figure` separately
 for a diagram.
-Small changes can use just Summary and Test plan; optional sections must add
-information beyond the Summary.
+The Summary flags changes to defaults or actions existing users must take.
+Small changes can use just Summary and Test plan.
 
 ### /publish-review
 
@@ -317,10 +386,9 @@ staged code-review model and lazy-loaded `protocols/` / `references/`.
 `/humanizer` is a fork of `abatilo-core:humanizer`. The humanizer /
 technical-writing split follows the lesson that always-on STE was too heavy:
 shared writing rules and AI cleanup in `/humanizer`, procedure craft on demand
-in `/technical-writing`. The
-silent-decision review surface follows David Zhang's audit-choices framing
-([dzhng/skills](https://github.com/dzhng/skills)); `/audit-decisions` is
-written for this plugin, not ported.
+in `/technical-writing`. The independent analysis in `/decision-brief` grew
+out of David Zhang's audit-choices framing
+([dzhng/skills](https://github.com/dzhng/skills)).
 
 ## License
 

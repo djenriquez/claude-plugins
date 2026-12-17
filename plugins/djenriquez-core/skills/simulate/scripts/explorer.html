@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Scenario explorer</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#f4f6f4; color:#142e36; font:16px/1.55 system-ui,sans-serif; overflow-wrap:anywhere }
+main { max-width:1040px; margin:auto; padding:clamp(20px,5vw,60px) 22px }
+header, .row, nav { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
+header { border-bottom:1px solid #cad6d5; padding-bottom:16px; color:#345456; font-size:.85rem }
+strong { color:#086456; letter-spacing:.09em; text-transform:uppercase; font-size:.78rem }
+h1 { font-size:clamp(1.9rem,4vw,2.8rem); line-height:1.13; letter-spacing:-.035em; margin:32px 0 12px }
+p { margin:0; color:#435e64; max-width:75ch }
+section, article { background:white; padding:clamp(18px,3vw,30px); border:1px solid #d6e0df; border-radius:16px }
+section { margin:28px 0 18px }
+#controls, #results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:18px }
+label { font-weight:600; font-size:.9rem; min-width:0 }
+select, button { font:inherit; border:1px solid #b4c8c7; border-radius:8px; padding:10px 14px; background:white; color:inherit; cursor:pointer }
+select { width:100%; margin-top:6px; font-weight:400; font-size:1rem }
+nav { justify-content:flex-start; margin-top:20px; font-size:.9rem; font-weight:600 }
+button:hover { background:#edf4f2 }
+#pin { background:#09695a; border-color:#09695a; color:white }
+#pin:hover { background:#084b42 }
+:focus-visible { outline:3px solid #437ee2; outline-offset:3px }
+article { min-width:0; border-top:4px solid #138575 }
+article.baseline { border-top-color:#798e98; background:#fafbfb }
+small { font-weight:600; padding:3px 10px; border-radius:30px; color:#165d54; background:#e1f5ef }
+small[data-basis="modeled"] { color:#304e78; background:#ebf1fc }
+small[data-basis="unknown"] { color:#804408; background:#fff1d6 }
+h2 { margin:20px 0 12px; line-height:1.25; font-size:1.45rem; letter-spacing:-.015em }
+ol { padding-left:22px; margin:18px 0 }
+li { padding-left:6px; margin:8px 0 }
+li::marker { font-weight:600; color:#117465 }
+.inputs, footer, #source { font-size:.87rem; color:#49606b }
+.inputs { margin-top:10px }
+footer { padding-top:14px; border-top:1px solid #d6e0df }
+#source { margin:18px 0; max-width:none }
+</style>
+<main>
+  <header><strong>Scenario explorer</strong><span>Offline · Captured cases only</span></header>
+  <h1 id="question"></h1>
+  <p id="assumptions"></p>
+  <section aria-label="Simulation inputs">
+    <div id="controls"></div>
+    <nav aria-label="Compare scenarios">
+      <button id="pin">Pin for comparison</button>
+      <button id="clear" hidden>Clear comparison</button>
+      <button id="reset">Reset</button>
+    </nav>
+  </section>
+  <div id="results" aria-live="polite" aria-atomic="true"></div>
+  <p id="source"></p>
+  <noscript>Enable JavaScript to explore these local scenarios.</noscript>
+</main>
+<script type="application/json" id="data"><!-- scenario data --></script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("data").textContent);
+document.title = byId("question").textContent = data.question;
+byId("assumptions").textContent = data.assumptions;
+byId("source").textContent = "Source · " + data.source;
+
+function add(parent, tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  parent.append(node);
+  return node;
+}
+
+const selects = data.controls.map(control => {
+  const label = add(byId("controls"), "label", control.label);
+  const select = add(label, "select");
+  for (const value of control.values) select.add(new Option(value, value));
+  select.onchange = render;
+  return select;
+});
+
+let baseline;
+function selection() {
+  return selects.map(input => input.value);
+}
+
+function show(inputs, pinned) {
+  const match = data.cases.find(c => c.inputs.every((v, i) => v === inputs[i]));
+  const card = add(byId("results"), "article");
+  if (pinned) card.className = "baseline";
+  const row = add(card, "div");
+  row.className = "row";
+  add(row, "strong", pinned ? "Pinned" : "Current");
+  const basis = {observed:"Observed in test", modeled:"Modeled", unknown:"Unknown"};
+  const badge = add(row, "small", match ? basis[match.basis] : "Not sampled");
+  badge.dataset.basis = match ? match.basis : "unknown";
+  add(card, "p", inputs.map((v, i) => data.controls[i].label + " · " + v).join("  /  ")).className = "inputs";
+  if (!match) {
+    add(card, "h2", "No result for this combination.");
+    add(card, "p", "Choose another value or reset to the starting case.");
+    return;
+  }
+  add(card, "h2", match.outcome);
+  const list = add(card, "ol");
+  for (const step of match.steps) add(list, "li", step);
+  add(card, "footer", "Evidence · " + match.evidence);
+}
+
+function render() {
+  byId("results").replaceChildren();
+  if (baseline) show(baseline, true);
+  show(selection(), false);
+  byId("clear").hidden = !baseline;
+  byId("pin").textContent = baseline ? "Replace pinned case" : "Pin for comparison";
+}
+
+function reset() {
+  baseline = null;
+  selects.forEach((s, i) => { s.value = data.cases[0].inputs[i]; });
+  render();
+}
+byId("pin").onclick = () => { baseline = selection(); render(); };
+byId("clear").onclick = () => { baseline = null; render(); byId("pin").focus(); };
+byId("reset").onclick = reset;
+reset();
+</script>
+</html>

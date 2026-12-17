@@ -30,8 +30,7 @@ acceptable, the hard triggers, and the four dispositions
 (`ACT` / `CONTAIN` / `ACCEPT` / `DELETE`). Load
 `references/github-pr-workflow.md` only for a PR target. Load
 `references/harness-adapters.md` only when spawning across harnesses. Apply
-`skills/humanizer/SKILL.md` in `digest` mode (inline Process by default, the
-same way `audit-decisions` applies its `ledger` pass) before presenting: clean
+`skills/humanizer/SKILL.md` in `digest` mode inline before presenting. Clean
 the prose without changing a disposition, a revisit trigger, or the evidence
 under an entry.
 
@@ -116,7 +115,9 @@ cheapest first.
 
 ## Present
 
-Present in this order:
+Open with the most consequential lifecycle and what its behavior means for
+users or maintainers. If no change is warranted, say so within the inspected
+scope. Keep the supporting inventory below that explanation in this order.
 
 1. **Coverage** — target, slices searched, exclusions, explicit machines
    found, total candidates that met the bar.

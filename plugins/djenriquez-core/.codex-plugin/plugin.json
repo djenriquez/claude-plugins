@@ -1,7 +1,7 @@
 {
   "name": "djenriquez-core",
-  "version": "0.28.0",
-  "description": "Agent workflow skills for spec writing and review, plain-language engineering text, code review, guided PR reviews, decision audits, state-machine audits, PR feedback, self-review, PR publishing, visual PR explanations, and narrated lecture videos.",
+  "version": "0.29.0",
+  "description": "Understand what changed, practice explaining it and explore consequences. Write specs, review and publish PRs, handle feedback and create diagrams or narrated videos.",
   "author": {
     "name": "djenriquez",
     "url": "https://github.com/djenriquez"
@@ -12,7 +12,11 @@
   "keywords": [
     "humanizer",
     "code-review",
-    "audit-decisions",
+    "pr-brief",
+    "decision-brief",
+    "teach-back",
+    "catch-up",
+    "simulate",
     "spec-review",
     "pull-requests",
     "github",
@@ -24,8 +28,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "djenriquez Core",
-    "shortDescription": "Spec writing, humanizer, reviews, guided PR reviews, decision audits, state-machine audits, PR feedback, publishing, visual PR explanations, and lecture videos.",
-    "longDescription": "Write and review specs, edit engineering prose, review code, walk through a pull request with the user one point at a time and post only approved comments, audit implementation decisions, inventory implicit state machines and give each one a disposition, handle PR feedback, and publish pull requests. Visual review skills create reviewer diagrams or open a local interactive view. Self-review verifies fixes with fresh reviewers and publishes one squashed commit. Lecture video turns a document or PR into an animated, locally narrated MP4 with captions.",
+    "shortDescription": "Understand changes, practice customer questions and make informed decisions about specs and PRs.",
+    "longDescription": "Get a quick PR explanation, see what you are committing to, rehearse stakeholder questions, compare scenarios offline or catch up across releases. Explore a diagram or watch a narrated walkthrough. Write and review specs, edit technical prose, review code together, audit state machines, handle PR feedback and publish changes.",
     "developerName": "djenriquez",
     "category": "Productivity",
     "capabilities": [
@@ -36,7 +40,11 @@
     "defaultPrompt": [
       "Review this code change",
       "Walk me through this PR and review it with me",
-      "Audit silent decisions on this PR",
+      "Brief me on this PR for customer support",
+      "What commitments would we make by accepting this change?",
+      "Help me practice customer questions about this PR",
+      "Catch me up on this repository since last week",
+      "Simulate the failure and recovery cases for this change",
       "Find the implicit state machines in this codebase",
       "Review this spec",
       "Add a reviewer figure to this PR",

@@ -56,7 +56,7 @@ Everything above the appendix is the narrative layer. Adapt sections to the size
 **Design** opens with the end-to-end story — what happens, in order, when the feature works. Then:
 
 - Any flow with three or more actors, or four or more sequential steps, gets a Mermaid sequence or flow diagram instead of prose. GitHub renders Mermaid. Put the diagram first and the caveats after.
-- Summarize the load-bearing choices in a key-decisions table: `Decision | Choice | Why`. Reviewers challenge decisions, not paragraphs.
+- Summarize consequential choices in a `Decision | Choice | Why` table. Include what someone must now support, change or give up. Keep that consequence in the narrative even when the implementation belongs in the appendix.
 - Any lifecycle in the design — a status, phase, retry or cancellation flow, or state that is persisted and restored — gets its states and allowed transitions stated in a table or a diagram, with guards, terminal states, and the behavior on an invalid transition. If a lifecycle stays implicit, the Design section says why it meets the acceptable case in `references/state-machines.md`; silence is not an acceptable case.
 - Each component subsection opens with what changes and why, in plain language, then the constraints that shaped it. Give each load-bearing constraint a short name at first statement (for example, "the argv-logging constraint") and cite that name from every design subsection it shapes — a constraint an implementer must honor may live in the appendix, but its name and consequence must appear where the design depends on it.
 

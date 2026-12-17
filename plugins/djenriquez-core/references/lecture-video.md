@@ -161,9 +161,10 @@ produced), use this order and drop the parts the source does not support:
 2. **What was built**: the change in one picture.
 3. **How it works**: flows, protocols, and states, one scene each.
 4. **What can go wrong**: failures and limits.
-5. **Decisions**: choices the work made, and the ones it left open. A
-   `/audit-decisions` ledger lists these in plain language, least-confident
-   first.
+5. **Decisions**: explain what someone will have to support, promise
+   or recover. A supplied `/decision-brief` can identify consequential
+   commitments, including explicit requirements. Check them against the
+   source and flag questions the source leaves open.
 6. **What was verified and what wasn't**: tests, checks, and gaps, as the
    source states them.
 7. **What to check**: where the viewer's review time is best spent.

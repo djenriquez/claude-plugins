@@ -135,6 +135,8 @@ or rebase after the final review.
 
 ## Summary
 
-PR identity, stop reason, turns, review path, dispositions/seams/remedies,
-checkpoint outcome when relevant, verification, growth/mechanisms, debate
-status, push or blocked reason.
+Lead with the outcome and any decision that still needs the user. When
+fixes change what someone can expect or must operate, explain that change.
+Report PR identity, stop reason, turns, review path, dispositions, affected
+code and remedies, checkpoint outcome when relevant, verification, growth
+and mechanisms, debate status, and push or blocked reason.

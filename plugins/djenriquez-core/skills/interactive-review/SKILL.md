@@ -88,8 +88,10 @@ Unqualified `references/` is the plugin root.
 
    Start `serve` in the background. Read `$SESSION_DIR/server.json` (also
    printed as one JSON line on stdout) for `url`, `token`, and `port`. Tell
-   the user to open `url`. Occupancy starts now. If `graph.json` is rewritten
-   later, `POST /agent/reload-graph` and keep the same sidecar.
+   the user to open `url` within two minutes and use **Stop** to end the
+   session. Closing the tab alone can leave this chat waiting for an hour.
+   Occupancy starts now. If `graph.json` is rewritten later,
+   `POST /agent/reload-graph` and keep the same sidecar.
 6. Watch loop until shutdown:
 
    ```sh
@@ -133,4 +135,5 @@ most three). If evidence is missing, `unknown: true`.
 ```text
 Interactive review: http://127.0.0.1:<port>/?token=<token>
 PR: <url>
+Open within two minutes. Use Stop to end the session immediately.
 ```

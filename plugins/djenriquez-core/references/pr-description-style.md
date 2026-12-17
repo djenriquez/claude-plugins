@@ -19,7 +19,9 @@ at a useful level of detail, not repeat the same claim in different words.
 
 Explain what changes and why in a short paragraph. Add a second paragraph when
 the problem needs separate context. Avoid internal function and type names;
-include the root cause only when it helps explain the outcome.
+include the root cause only when it helps explain the outcome. If an existing
+user must act or can no longer rely on a default, make that consequence clear
+in the Summary. Keep rollout conditions explicit.
 
 Good summaries are understandable to someone who has not opened the repository. The first sentence should state the problem or outcome in plain language — not agent shorthand like `Fixed: X → Y → green`. After drafting the full body, run the required `djenriquez-core:humanizer` pass in `pr-body` mode. The Summary is the main skim target: if it still sounds like AI marketing or implementation soup, rewrite it again.
 
