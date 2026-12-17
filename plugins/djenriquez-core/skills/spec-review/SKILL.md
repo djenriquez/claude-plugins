@@ -78,8 +78,12 @@ cross-review, output).
    and state why.
 7. **Synthesize** — Dedup, then map the protocol's labels to tiers: Critical =
    blockers; High = other P0/P1 findings; Medium = P2; Low = P3, nitpicks, and
-   thoughts (omit empty tiers). Coverage line: lane, run/skipped specialists,
-   failures, debate status. End with exactly one verdict block:
+   thoughts (omit empty tiers). Lead with what the proposal changes and
+   the practical consequence of the most important unresolved choice, if
+   any. Apply `skills/humanizer/SKILL.md` in `digest` mode inline. Preserve
+   the findings, priorities, evidence and verdict. Include the lane,
+   specialists run or skipped, failures and debate status in the coverage
+   line. End with exactly one verdict block:
    `## Verdict: APPROVED` when no Critical item remains, otherwise
    `## Verdict: REVISIONS NEEDED` naming each Critical item and what must
    change. The verdict is binary because a spec is either ready to implement

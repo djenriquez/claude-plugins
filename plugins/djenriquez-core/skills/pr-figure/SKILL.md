@@ -1,11 +1,10 @@
 ---
 name: pr-figure
 description: >
-  Creates one verified reviewer diagram for a GitHub pull request, hosts it as a
-  GitHub user-attachment without committing, and posts it as a comment or
-  returns markdown for a PR body. Use when the user asks for a PR figure,
-  reviewer diagram, image on a PR, or a picture of the change. Works from any checkout; pass a PR URL such as
-  https://github.com/djenriquez/claude-plugins/pull/34 or OWNER/REPO#N.
+  Create and upload a verified diagram for a GitHub PR. By default, post it as
+  a comment. Use for /pr-figure or an explicit request to share a diagram on
+  GitHub. For local exploration use interactive-review. For a private
+  explanation in chat use pr-brief.
 argument-hint: "[PR URL|#N] [comment|body|url]"
 disable-model-invocation: false
 allowed-tools:

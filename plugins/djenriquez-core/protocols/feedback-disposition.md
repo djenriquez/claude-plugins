@@ -214,7 +214,8 @@ calling the work clean.
 Show one line for each `FIX NOW` and `NO CHANGE` cluster, including the remedy
 rank chosen (`remove/simplify`, `seam`, or `local`). Show the full evidence,
 options, and mechanism packet only for `NEEDS DECISION`, unless the user asks
-for more detail.
+for more detail. Open that packet with the decision in everyday terms.
+Explain who experiences what under each option before giving technical costs.
 
 Cluster by root cause, but keep a mapping from every original thread or finding
 to its cluster. In each reply, state how the cluster disposition resolves that

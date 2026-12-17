@@ -54,7 +54,10 @@ the repo file wins for content written into that repository.
    (local humanizer). Do not grow length or drop constraints; leave the
    appendix untouched. Optional `technical-writing` only for procedure-heavy
    design docs.
-8. **Present.** Show the full spec; apply requested adjustments before done.
+8. **Present.** Link the complete spec. In chat, explain the proposed
+   outcome and any choice the reader still needs to make. Show the full
+   text when requested or when the user cannot open the file. Apply
+   requested adjustments before finishing.
 
 ## Rewrite mode
 
@@ -64,7 +67,9 @@ the repo file wins for content written into that repository.
    reference when verified. If the current code contradicts a requirement,
    preserve the requirement and flag the discrepancy. Keep unverified claims
    labeled so a rewrite cannot silently change a design decision.
-4. Run the completeness and readability pass — the fact inventory from step 1 is the gathered context to diff against — then the required `spec-narrative` humanizer pass on the narrative layer only. Present the rewrite alongside a short note listing anything you corrected or flagged as stale.
+4. Run the completeness and readability pass using the inventory from step 1.
+   Apply the required `spec-narrative` humanizer pass to the narrative only.
+   Present as in author mode and summarize anything corrected or flagged as stale.
 
 ## Harness notes
 

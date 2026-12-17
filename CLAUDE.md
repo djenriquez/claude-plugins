@@ -48,6 +48,11 @@ Default-path djenriquez-core workflows should prefer local djenriquez-core skill
 
 ## Human-Facing Output
 
+Help the person responsible for a change explain its consequences. Put
+changes to existing expectations, operational duties and unresolved
+decisions ahead of implementation detail. Keep evidence accessible. A
+brief explanation can stand alone without launching a review or a quiz.
+
 Two writing layers, loaded by need (do not dump both into every session):
 
 1. **Humanizer** (`skills/humanizer/SKILL.md` + `references/humanizer-patterns.md`) — single home for shared writing rules (meaning first, outcome and behavior first, fewer ideas, verified evidence) and AI-tell cleanup across modes. The canonical caller-to-mode table and collision rules live in `skills/humanizer/SKILL.md`. Callers apply it **inline by default**; nested `/humanizer` is optional. Prefer local over `abatilo-core:humanizer`.

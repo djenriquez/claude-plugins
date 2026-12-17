@@ -1,6 +1,11 @@
 ---
 name: guided-review
-description: "Walks the user through a pull request as a joint review: explains what it does in plain language, answers concept questions, lists the points that need attention, works through them one at a time, drafts one comment per agreed point, and posts each comment only after the user approves that draft. Runs /code-review in the background and folds its findings into the points, handles stacked PRs by diffing against the parent PR, and rechecks earlier comments when the author pushes. Use when the user says /guided-review, wants to go through a PR together, asks to consume a PR and discuss it, or moves to the next PR in a stack. Not for a hands-off review (use /code-review, then /publish-review), posting a batch of existing findings as one review (use /publish-review), or a visual explorer (use /interactive-review)."
+description: >
+  Review a PR together, one point at a time. Explains the change, folds in
+  an independent background code review, and drafts comments for individual
+  approval before posting. Handles stacks and revisits comments after pushes.
+  Use for joint critique. For a quick explanation use pr-brief, for a visual
+  walkthrough use interactive-review, and for an independent verdict use code-review.
 argument-hint: "[PR URL|#N]"
 disable-model-invocation: false
 allowed-tools:
@@ -111,8 +116,9 @@ them, so it goes ahead while the review runs; the points wait for it.
 ## Explain
 
 Lead with what the PR adds and why, in plain language, and where it sits in the
-stack. Answer concept questions ("what is X?") before critique. When the user
-restates the design in their own words, confirm it or correct it precisely;
+stack. When a default or exception changes what a user can expect, walk
+through that situation before discussing the code. Answer concept questions
+("what is X?") before critique. When the user restates the design in their own words, confirm it or correct it precisely;
 building that shared model is part of the review, not a detour. Apply the
 humanizer pass in `digest` mode to explanations.
 

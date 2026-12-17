@@ -2,11 +2,11 @@
 name: humanizer
 description: |
   Shared writing rules and plain-language voice cleanup for engineering text:
-  PR descriptions, reviews, replies, digests, specs, decision ledgers, and
+  PR descriptions, reviews, replies, digests, specs, decision briefs, and
   narration. Enforces meaning first, behavior before symbols, verified
   evidence, and removal of jargon, repetition, and canned phrasing; leaves
   already-clear text alone.
-argument-hint: "[mode] — pr-body | review-comment | digest | spec-narrative | pr-reply | ledger | narration | general"
+argument-hint: "[mode] — pr-body | review-comment | digest | spec-narrative | pr-reply | narration | general"
 disable-model-invocation: false
 allowed-tools:
   - Read
@@ -31,7 +31,7 @@ follows step by step, pair with `skills/technical-writing/SKILL.md`.
 ## Core rules
 
 These rules apply to all engineering modes (`pr-body`, `review-comment`,
-`digest`, `spec-narrative`, `pr-reply`, `ledger`, `narration`) unless a mode
+`digest`, `spec-narrative`, `pr-reply`, `narration`) unless a mode
 overrides register or structure. `general` takes only **Meaning first** and
 **Verified evidence only**, preserving the author's voice.
 
@@ -72,8 +72,12 @@ This table is the canonical caller-to-mode map for `djenriquez-core`:
 | `code-review` | `review-comment` | findings and synthesis before present |
 | `publish-review` | `review-comment` | main body and each inline comment before post |
 | `write-spec` | `spec-narrative` | narrative layer only |
+| `spec-review` | `digest` | final synthesis before presentation |
 | `handle-pr-feedback` | `pr-reply` | each reply body before post |
-| `audit-decisions` | `ledger` | ledger before present |
+| `pr-brief`, `catch-up` | `digest` | explanation before delivery |
+| `decision-brief` | `digest` | brief, preserving impact order and provenance |
+| `teach-back` | `digest` | each question, correction or FAQ |
+| `simulate` | `digest` | scenario labels, explanations and delivery |
 | `audit-state-machines` | `digest` | report before present |
 | `guided-review` | `digest`, `review-comment` | explanations and point walkthroughs before present; each comment draft before it is shown |
 | `interactive-review` | `digest` | graph summary, roles, and annotations before serve; each panel answer before POST |
@@ -93,7 +97,6 @@ after later edits.
 |------|------|
 | PR body / digest / reported summary | core rules + this mode; neutral, no blog voice |
 | Interactive review answers / graph summary and roles | core rules + `digest`; contractions OK |
-| Decision ledger | core rules + `ledger`; keep rank; no findings |
 | Review comment / short reply | core rules + this mode; teammate voice, contractions OK |
 | Video narration | core rules + `narration`; spoken and warm, not formal report register |
 | Procedure / reference | `technical-writing` structure; this skill cleans AI tells without imposing narrative voice |
@@ -129,9 +132,6 @@ Mode rules override when they conflict.
   leaving it as is. Usually one or two sentences; keep a necessary explanation.
   No required "Fixed/Addressed" opener, echoed request, or gratitude padding.
   Claim fixes only when on the branch.
-- **`ledger`** — Keep ranked order and the where / what / would-have-asked
-  fields. Neutral; one name per thing. Do not invent confidence, add findings,
-  or turn the list into a digest narrative.
 - **`narration`** — Spoken script for a video viewer. Contractions and warmth
   are fine; each sentence carries one idea. Cut stock openers, transitions, and
   sign-offs ("Hey there, and welcome!", "Let's dive in"), hype, and filler

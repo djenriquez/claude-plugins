@@ -5,7 +5,7 @@
 
 ## Summary
 
-A developer who needs to understand a pull request runs a new local skill, `/interactive-review`. It opens a localhost page whose diagram is the review surface: click a component, ask a question, and the same agent session that launched the page answers with tools and citations. The page does not call a model. GitHub comments and hosted HTML are out of scope. The session is read-only.
+Run `/interactive-review` to explore a pull request in a local diagram. Click a component to see its role and evidence. Ask a question and the same agent session answers at the commit shown on the page. The review stays read-only and local. The page occupies the chat until you select **Stop** or the session ends.
 
 ## Problem Statement
 
@@ -31,7 +31,7 @@ Non-goals:
 
 An implementer who finds that a binding constraint or key decision rests on a false premise surfaces it and this spec is amended. Do not silently deviate, and do not silently comply.
 
-When the skill works, the order is: resolve the pull request, gather the same kind of evidence `/pr-figure` uses, skip if there is nothing to draw, write a scene graph, start a localhost sidecar that serves the page, occupy the session in a wait loop, and answer each ask with ordinary read tools. Closing the page or stopping the session ends it.
+The agent resolves the pull request, gathers evidence at the selected revision and skips changes with nothing to draw. For other changes it starts a local server and waits for questions. The page shows the commit it explains. A later push leaves the diagram and its answers on that commit.
 
 ```mermaid
 sequenceDiagram
@@ -45,7 +45,7 @@ sequenceDiagram
   Agent->>Sidecar: start on 127.0.0.1
   Agent->>User: localhost URL
   User->>SPA: open page, click node, ask
-  SPA->>Sidecar: POST ask (token)
+  SPA->>Sidecar: POST ask (session cookie)
   Agent->>Sidecar: wait for ask
   Sidecar-->>Agent: ask + node id
   Agent->>Agent: Read / Grep / gh
@@ -58,7 +58,7 @@ sequenceDiagram
 | Surface | New local skill, not a GitHub Action and not a `/pr-figure` mode | Audience is the developer at a machine, not a GitHub thread |
 | Brain | The agent that launched the page | Follow-ups keep session memory; the page must not call a model |
 | Wire | Dumb sidecar on loopback; page is a proxy | Browsers cannot speak Cursor, Claude Code, or Codex |
-| Lifetime | Skill occupies the session until the page or session stops | Matches “terminal plus page both open” |
+| Lifetime | Use Stop to release the chat immediately | Closing a tab can leave the session waiting for an hour |
 | Figure | Scene graph drawn as real boxes and arrows | Image models do not return click coordinates (**interactable-graph**) |
 | Mutation | Read-only | Comprehension aid, not a second coding UI |
 | Hosting | None in v1 (**no-host**) | A static file cannot be the harness; GitHub raw HTML does not run as an app |
@@ -97,7 +97,7 @@ The sidecar serves the static page, `/graph.json`, a long-poll wait for the agen
 
 ### Watch loop
 
-The agent blocks on wait, handles `ask` or `shutdown`, and loops. Idle wait is not a prompt to invent work. Shutdown happens when the page’s heartbeat stops, the user stops the session, or the page posts stop.
+Open the page within two minutes of launch. Use **Stop** to end the session immediately. Closing the tab stops its heartbeat. The agent keeps waiting for up to an hour after the last heartbeat so the reader can return.
 
 ## Alternatives Considered
 
@@ -166,7 +166,7 @@ Update the root `README.md` skills list and plugin descriptions when the skill e
 
 Reuse `references/github-pr-workflow.md`. Arguments: `#N`, `N`, or `https://github.com/OWNER/REPO/pull/N`. If omitted, `gh pr view` for the current branch; ask if none.
 
-Prefer the pull request’s `OWNER/REPO` over the checkout. Local checkout of that head is optional. Gather: title, body, files, `gh pr diff` or `git diff <base>...HEAD` when this checkout *is* the head, plus the most important changed files, prioritizing core behavior over tests and config. Ground the graph only in that evidence.
+Use the repository identified by the PR. Record the base and head SHAs. Read the title, body, inventory, diff and relevant files at those revisions per `references/github-pr-workflow.md`. Use the recorded head for the diagram and follow-up answers.
 
 Skip without starting the sidecar when the diff has no behavior, flow, architecture, or user-visible outcome to draw.
 
@@ -180,7 +180,7 @@ Write under the session directory as `graph.json`. Validate before serve. Starti
 ```json
 {
   "title": "short figure title",
-  "pr": { "url": "https://github.com/OWNER/REPO/pull/N", "number": 1, "title": "PR title" },
+  "pr": { "url": "https://github.com/OWNER/REPO/pull/N", "number": 1, "title": "PR title", "head_sha": "0123456789abcdef0123456789abcdef01234567" },
   "bands": [{ "id": "control", "label": "Control plane" }],
   "nodes": [
     {
@@ -236,7 +236,7 @@ Bind `127.0.0.1`, ephemeral port. Print one JSON object to stdout: `url`, `token
 | POST | `/agent/status` | agent | `{ "ask_id", "kind": "thinking"\|"tool"\|"text", "label", "detail"? }` |
 | POST | `/agent/answer` | agent | see answer JSON below |
 
-Mutating routes and `/agent/*` require `Authorization: Bearer <token>`. `Host` must be `127.0.0.1`. Browser POST must send `Origin: http://127.0.0.1:<port>`; agent curl uses the bearer token and omits `Origin`. `pr.url` must be http(s) with no credentials. Heartbeat miss (1h after the last page ping) triggers shutdown. Stop shuts it down immediately. Do not implement CORS `*` .
+Use `Authorization: Bearer <token>` for agent requests. The page uses its `ir_session` cookie and sends `Origin: http://127.0.0.1:<port>` on POST. Agent POST sends the bearer token and omits `Origin`. The host must be `127.0.0.1`. Require http(s) with no credentials for `pr.url`. Never enable wildcard CORS. Allow two minutes for the first heartbeat and one hour between subsequent heartbeats. Stop initiates shutdown immediately.
 
 Answer JSON:
 

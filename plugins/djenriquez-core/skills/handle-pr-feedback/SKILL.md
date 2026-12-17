@@ -80,6 +80,7 @@ a user decision.
 
 ## Report
 
-PR identity; counts and thread→cluster map by disposition; verification;
-growth/mechanisms; commit/push; remaining `NEEDS DECISION`. Goal is a reasoned
-disposition for every thread, not zero open threads.
+Lead with any remaining `NEEDS DECISION` and what the fixes change for
+people using or operating the system. Keep the PR identity, counts, mapping
+of threads to clusters by disposition, verification, changes in size and
+mechanisms, and commit and push status as supporting detail.

@@ -71,12 +71,10 @@ Claude Code `SendMessage` / “wait for cross-review / do not exit” are **not*
 
 When a harness registers `*-reviewer` types, pass a tight prompt (paths, risk lane, section anchors) and let the registered agent definition supply specialist focus. Still instruct the agent to load `<plugin-root>/protocols/review-protocol.md` so protocol drift does not depend on the lead pasting it.
 
-Decision audit (`audit-decisions`) is one fresh read-only spawn, not a
-specialist team and not a same-session self-audit. Cursor has no registered
-`decision-auditor` type — use `explore` or `generalPurpose` and require the
-agent to load `<plugin-root>/protocols/decision-audit-protocol.md`. If a
-fresh spawn is unavailable, the skill stops. Never author the ledger in
-the parent session.
+For `decision-brief`, spawn one fresh read-only analyst. Where a named
+`decision-analyst` is unavailable, use a fresh general-purpose agent with
+`agents/decision-analyst.md` and `protocols/decision-brief.md` from the
+plugin root. Without an independent agent, report the limitation and stop.
 
 ## Prompt Construction
 

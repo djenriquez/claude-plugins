@@ -1,12 +1,13 @@
 {
   "name": "djenriquez-plugins",
   "owner": { "name": "djenriquez" },
+  "metadata": { "description": "Skills for understanding, reviewing and shipping changes with AI." },
   "plugins": [
     {
       "name": "djenriquez-core",
-      "version": "0.28.0",
+      "version": "0.29.0",
       "source": "./plugins/djenriquez-core",
-      "description": "Agent workflow skills for spec writing and review, plain-language engineering text, code review, guided PR reviews, decision audits, state-machine audits, PR feedback, self-review, PR publishing, visual PR explanations, and narrated lecture videos."
+      "description": "Understand what changed, practice explaining it and explore consequences. Write specs, review and publish PRs, handle feedback and create diagrams or narrated videos."
     }
   ]
 }
