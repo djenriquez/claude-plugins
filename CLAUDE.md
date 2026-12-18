@@ -76,12 +76,10 @@ One maintainability finding is `High` without a defect: an implicit state machin
 
 ## PR Feedback Invariants
 
-- Use `protocols/feedback-disposition.md` whenever review feedback can cause code changes.
-- Group comments by root cause while preserving a mapping to every original thread or finding and its owning seam.
-- Rank remedies before mutation: remove/simplify, then owning-seam fix, then local patch. Clearing findings with defensive sediment is failure.
-- Pause mutation for clusters that expand design scope or cross the complexity gate, plus clusters that share their owning seam, remedy, or files. Do not land more patches on a gated seam. Independent work on other seams may continue. Invoking a feedback workflow does not preauthorize new production mechanisms.
-- Treat size (roughly >50 non-test lines or >3 production files) as a soft checkpoint, not an automatic `NEEDS DECISION`. The hard gate is the gated-mechanism list.
-- Resolve only verified fixes and conclusive no-change outcomes. Leave decision-gated threads unresolved.
+- Use `protocols/feedback-disposition.md` for evidence, remedy ranking and complexity assessment. Keep decision authority in the calling skill.
+- Group comments by root cause and map every thread or finding to the code that owns the behavior. Prefer removal or simplification, then a fix at that boundary, then a justified local patch.
+- Invoking `handle-pr-feedback` authorizes in-scope decisions, edits, verification, commit, push, replies and thread resolution. Size, design changes, new mechanisms and repeated findings require reassessment without a user approval step.
+- Reply and resolve every verified, pushed `FIX` and conclusive `NO CHANGE`. Mark only genuine obstacles and user-only decisions `BLOCKED`. Leave affected threads open and finish independent work.
 
 ## Self-Review Loop Invariants
 
@@ -92,7 +90,7 @@ One maintainability finding is `High` without a defect: an implicit state machin
 - Only demonstrated blocking findings drive loop edits. After evidence validation, concrete correctness, security, data-loss, broken-contract, or failing-verification issues are blocking regardless of the reviewer's Medium/Low label. Remaining Medium/Low findings and non-actionable observations do not create fix turns.
 - A `High` state-machine finding with no demonstrated defect is `NEEDS DECISION`. The loop presents the simpler shape and waits; it does not reshape a lifecycle on its own, and the run is not clean while the finding is open.
 - Rank remedies before mutation and escalate a second blocking finding on an already-fixed seam to `NEEDS DECISION`. After the first fix-mutation turn, run an approach checkpoint over the self-review delta before further patches.
-- Cap fix-mutation turns at 3 without an explicit user continue. Apply the shared feedback complexity gate before mutation and before each per-turn commit. Pause gated seams; allow independent fixes only on other seams.
+- Cap fix-mutation turns at 3 without an explicit user continue. Before edits and each per-turn commit, require a decision for scope changes or mechanisms added or widened by a fix. Keep size as a soft checkpoint. Pause work sharing the affected seam, remedy or files and allow independent fixes elsewhere.
 - Prefer the local lean `djenriquez-core:code-review` path when available. Direct fallback must follow the same staged L0/L1/L2 policy.
 - Any MCP or cross-model code changes after the main loop require a final fresh review before squash/push.
 - Per-turn commits stay local. Publish only the final squashed review commit, and never force-push from this workflow.

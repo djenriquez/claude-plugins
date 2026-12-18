@@ -256,17 +256,21 @@ state-machine checks in `/write-spec`, `/spec-review`, `/code-review`,
 
 ### /handle-pr-feedback
 
-Group unresolved threads by root cause, apply verified fixes and reply.
-The report leads with outstanding decisions and what the fixes change.
+Handle all unresolved review threads in one run. Invoking the skill
+authorizes it to choose fixes, verify them, commit and push to the PR
+branch, then reply and resolve threads.
 
 ```
 /handle-pr-feedback #42
 ```
 
-The skill checks every unresolved thread, commits and pushes verified
-fixes, and replies before resolving threads. It also explains and resolves
-conclusive cases that need no change. Design decisions stay open while
-independent work continues. It never force-pushes.
+The agent weighs conflicting suggestions and reconsiders large or complex
+fixes without asking you to approve its recommendations. When no change is
+needed, it explains why and resolves the thread. It never force-pushes.
+
+The report counts fixes, threads that needed no change and blocked threads.
+If a check keeps failing or only you can decide which product promise to
+keep, the affected threads stay open while independent work continues.
 
 ### /self-review-loop
 
@@ -358,15 +362,16 @@ template lives in the skill's `template/` directory.
 
 ### /pr-publish
 
-Publish or refresh the branch PR. Draft via `pr-description-style.md`, required
-`pr-body` humanizer, push safely, never
-force-push. Base-branch frame: describe the merged end state, not the commit
-journey. Prose paragraphs (especially Summary) stay as unbroken lines — no hard
-wraps for terminal width. No figure in the body: private-repo image URLs
-carry a signed token that Slack unfurls expose. Run `/pr-figure` separately
+Publish or refresh the branch PR. The Summary uses the same guidance as
+[`/pr-brief`](#pr-brief) to explain who is affected, what changes for them
+and why. It flags changed defaults and required actions. Small changes can
+use just Summary and Test plan.
+
+The skill compares your branch with the base, including commits you haven't
+pushed yet. It runs the `pr-body` humanizer, leaves line wrapping to GitHub
+and never force-pushes. It keeps figures out of the body because Slack previews
+can expose signed tokens in private image URLs. Run `/pr-figure` separately
 for a diagram.
-The Summary flags changes to defaults or actions existing users must take.
-Small changes can use just Summary and Test plan.
 
 ### /publish-review
 

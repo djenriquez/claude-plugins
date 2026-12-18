@@ -17,13 +17,13 @@ at a useful level of detail, not repeat the same claim in different words.
 
 ## Summary
 
-Explain what changes and why in a short paragraph. Add a second paragraph when
-the problem needs separate context. Avoid internal function and type names;
-include the root cause only when it helps explain the outcome. If an existing
-user must act or can no longer rely on a default, make that consequence clear
-in the Summary. Keep rollout conditions explicit.
+Use the shared guidance in `references/pr-explanation.md` at the plugin root
+to write a short, standalone brief for a busy reviewer. Add a second paragraph
+when the problem needs separate context. Keep changes to defaults, required
+actions and rollout conditions explicit in the Summary.
 
-Good summaries are understandable to someone who has not opened the repository. The first sentence should state the problem or outcome in plain language — not agent shorthand like `Fixed: X → Y → green`. After drafting the full body, run the required `djenriquez-core:humanizer` pass in `pr-body` mode. The Summary is the main skim target: if it still sounds like AI marketing or implementation soup, rewrite it again.
+Use plain language and save internal function and type names for Details.
+Include the root cause only when it helps explain the outcome.
 
 Write each Summary paragraph as a **single unbroken line**. Do not hard-wrap prose for terminal width — GitHub soft-wraps. Blank lines between paragraphs are fine; lists and fenced code keep their structure.
 
