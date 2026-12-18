@@ -358,15 +358,16 @@ template lives in the skill's `template/` directory.
 
 ### /pr-publish
 
-Publish or refresh the branch PR. Draft via `pr-description-style.md`, required
-`pr-body` humanizer, push safely, never
-force-push. Base-branch frame: describe the merged end state, not the commit
-journey. Prose paragraphs (especially Summary) stay as unbroken lines — no hard
-wraps for terminal width. No figure in the body: private-repo image URLs
-carry a signed token that Slack unfurls expose. Run `/pr-figure` separately
+Publish or refresh the branch PR. The Summary uses the same guidance as
+[`/pr-brief`](#pr-brief) to explain who is affected, what changes for them
+and why. It flags changed defaults and required actions. Small changes can
+use just Summary and Test plan.
+
+The skill compares your branch with the base, including commits you haven't
+pushed yet. It runs the `pr-body` humanizer, leaves line wrapping to GitHub
+and never force-pushes. It keeps figures out of the body because Slack previews
+can expose signed tokens in private image URLs. Run `/pr-figure` separately
 for a diagram.
-The Summary flags changes to defaults or actions existing users must take.
-Small changes can use just Summary and Test plan.
 
 ### /publish-review
 

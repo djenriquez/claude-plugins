@@ -23,7 +23,8 @@ containing `skills/`, `references/` and `protocols/`). Load
 `references/pr-description-style.md` when drafting and
 `skills/humanizer/SKILL.md` (`pr-body` mode) before publishing.
 
-The PR body is for humans. If a busy reviewer cannot understand the change from the Summary, the body is not done.
+A reviewer who reads only the Summary should be able to explain the change
+to someone else.
 
 ## Invariants
 
@@ -59,9 +60,10 @@ The PR body is for humans. If a busy reviewer cannot understand the change from 
    Stop on an empty diff. On refresh, keep issue links, reviewer notes and
    template sections that still apply.
 3. Gather only framing that changes the body (issues, evidence, affected users).
-4. Draft title (<70 chars) and body via `references/pr-description-style.md`;
-   rewrite journey-relative phrasing; join hard-wrapped prose into unbroken
-   paragraphs.
+4. Draft the title (<70 chars) and body using `references/pr-description-style.md`.
+   Apply `references/pr-explanation.md` directly to the local diff for the
+   Summary. Skip calling `pr-brief` because it needs an existing PR and
+   would miss unpushed commits.
 5. Apply `skills/humanizer/SKILL.md` (`pr-body` mode) to the title and full
    body. Remove repeated ideas across sections, unwrap any remaining hard
    wraps, and re-check the base-branch frame. Optional `technical-writing`
