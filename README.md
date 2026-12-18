@@ -256,17 +256,21 @@ state-machine checks in `/write-spec`, `/spec-review`, `/code-review`,
 
 ### /handle-pr-feedback
 
-Group unresolved threads by root cause, apply verified fixes and reply.
-The report leads with outstanding decisions and what the fixes change.
+Handle all unresolved review threads in one run. Invoking the skill
+authorizes it to choose fixes, verify them, commit and push to the PR
+branch, then reply and resolve threads.
 
 ```
 /handle-pr-feedback #42
 ```
 
-The skill checks every unresolved thread, commits and pushes verified
-fixes, and replies before resolving threads. It also explains and resolves
-conclusive cases that need no change. Design decisions stay open while
-independent work continues. It never force-pushes.
+The agent weighs conflicting suggestions and reconsiders large or complex
+fixes without asking you to approve its recommendations. When no change is
+needed, it explains why and resolves the thread. It never force-pushes.
+
+The report counts fixes, threads that needed no change and blocked threads.
+If a check keeps failing or only you can decide which product promise to
+keep, the affected threads stay open while independent work continues.
 
 ### /self-review-loop
 

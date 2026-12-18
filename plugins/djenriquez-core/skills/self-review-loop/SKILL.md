@@ -73,6 +73,25 @@ with sediment.
   Never force-push. Debate-driven code changes need a final fresh review before
   push.
 
+## Decisions during self-review
+
+Apply these rules to the shared complexity assessment before editing and
+again before each local commit. Running this loop grants no blanket approval
+for design changes.
+
+- Use `FIX NOW` for demonstrated blockers with a ranked remedy inside the
+  current design. Use `NO CHANGE` for dismissed or non-blocking concerns.
+- Use `NEEDS DECISION` for a change in approach or scope, adding or widening
+  any mechanism listed in `protocols/feedback-disposition.md`, a second
+  blocker on a fixed seam, or the lifecycle finding above. Pause affected
+  and overlapping work. Explicit authorization for the specific change
+  satisfies that decision.
+- Present the impact, evidence, alternatives and costs. Include reshaping
+  or reverting the approach when relevant. A repeated blocker needs an
+  explicit choice before another local patch.
+- For size alone, report and ask before editing unless the work is clearly
+  mechanical. Keep the pre-commit size check in the loop below.
+
 ## Setup
 
 Follow "Work on an existing PR branch" in `references/github-pr-workflow.md`.

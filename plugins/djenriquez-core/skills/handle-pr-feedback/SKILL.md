@@ -1,6 +1,9 @@
 ---
 name: handle-pr-feedback
-description: "Reads unresolved GitHub PR feedback, independently validates and groups it by owning seam, applies ranked remove/simplify or seam fixes for proven issues, pauses design-expanding or same-seam stacked changes, verifies the result, and replies with a reasoned disposition."
+description: >
+  Handle all unresolved GitHub PR feedback in one run. Independently evaluate
+  comments, choose and verify fixes, commit and push, then reply and resolve
+  each thread. Explain disagreements and report any genuine blockers.
 argument-hint: "#N or N (PR number)"
 disable-model-invocation: false
 allowed-tools:
@@ -18,28 +21,35 @@ allowed-tools:
 
 # Handle PR Feedback
 
-Process every unresolved review thread. Optimize for minimum correctness risk
-and complexity, not comment closure. A comment is a claim to evaluate, not
-authorization to change code.
+When the user invokes this skill, they authorize you to choose and implement
+the best in-scope remedies, verify them, commit and push to the PR branch,
+post replies and resolve threads. Carry the work through without asking for
+approval of your recommendations. Treat review comments as claims to check.
 
 Target: `$ARGUMENTS`. Load from plugin root:
 
 - `references/github-pr-workflow.md` — parse, checkout, safety, local diff
 - `protocols/feedback-disposition.md` — before triage or mutation
-- `protocols/code-review-protocol.md` — when validating defect claims
+- `protocols/code-review-protocol.md` — evidence and severity when validating claims
 - `references/feedback-disposition-fixtures.md` — when disposition is ambiguous
 
-## Invariants
+## Decisions
 
-- Cluster by root cause/seam; map every original thread.
-- Rank remedies: remove/simplify → owning seam → local patch.
-- `NEEDS DECISION` pauses that cluster and any sharing seam/remedy/files.
-  Independent `FIX NOW` / conclusive `NO CHANGE` on other seams may continue.
-- Resolve only verified `FIX NOW` and conclusive `NO CHANGE`. Leave decision-
-  gated threads unresolved.
-- Never force-push, never claim a fix before it is on the branch, never modify
-  unrelated files or absorb pre-existing dirty worktree changes.
-- Humanizer `pr-reply` on every reply before posting.
+- `FIX` — Choose the simplest sound remedy for a demonstrated issue or
+  justified improvement within the PR's scope. Resolve conflicting advice
+  against the contract, code and tests.
+- `NO CHANGE` — Explain why the suggestion is unnecessary, answer the
+  question or point to an existing fix. Use this only when the evidence
+  supports closing the thread without edits.
+- `BLOCKED` — A concrete obstacle remains after safe recovery attempts,
+  or only the user can make a decision, such as which of two incompatible
+  product promises to keep. Name exactly what is missing. Leave affected
+  threads open and finish all independent work.
+
+For large changes, new mechanisms, lifecycle design and repeat findings,
+reassess the approach, simplify where possible and proceed with your best
+supported recommendation. Respect the user's scope and GitHub safety rules.
+Never force-push or include unrelated work.
 
 ## Flow
 
@@ -51,36 +61,38 @@ Target: `$ARGUMENTS`. Load from plugin root:
    pages of comments, including replies that correct the original claim.
    Keep the thread ID for resolution and the first comment's `databaseId`
    for replies, plus bodies, paths, lines, hunks and authors. Report any
-   incomplete fetch. Stop as empty only after checking every page.
-3. **Triage** — Disposition each cluster (`FIX NOW` / `NO CHANGE` /
-   `NEEDS DECISION`). Show one line per independent disposition; full decision
-   packet for gated clusters. Pause gated seams.
-4. **Fix** — Independent `FIX NOW` only, ranked remedies. Tests only for
-   load-bearing invariants at stable seams.
-5. **Verify** — Focused checks for fixed invariants, then broader suite by
-   risk. Inspect `git diff --numstat` from `feedback_start_sha` and
-   `pr_base_sha`. Soft size → ask before commit; gated mechanism growth →
-   reclassify `NEEDS DECISION` before commit/push.
-6. **Commit/push** — When code changed, commit explicit paths once with a
-   conventional message. Recheck the PR, push and confirm the new remote
-   head per the GitHub reference. Skip commit and push for all-`NO CHANGE`.
+   incomplete fetch. Leave threads with missing context open until checked.
+3. **Triage** — Group by root cause, map every thread and apply the shared
+   evidence and remedy rules. Choose a remedy per group and record how it
+   addresses each thread. Continue through resolution in the same run.
+4. **Fix** — Implement each `FIX`. If a later finding affects the same path,
+   revisit the earlier fix and address the shared cause.
+5. **Verify** — Run focused checks for the affected behavior and broader
+   checks as warranted. Assess growth from `feedback_start_sha` and
+   `pr_base_sha`. Remove or justify added complexity. Repair failures and
+   recheck. Isolate blocked edits and verify the exact changes to publish.
+6. **Commit/push** — Commit only verified fixes together using explicit
+   paths and a conventional message. Recheck the PR, push normally and
+   confirm the new remote head per the GitHub reference. Skip commit and
+   push when there are no changes to publish.
 7. **Reply/resolve** — Confirm the expected head and re-read the thread.
-   Skip resolved threads and reassess new comments before acting. Apply
-   `skills/humanizer/SKILL.md` in `pr-reply` mode to each reply. Reply to the
-   first comment with the change or reason for no change,
-   usually in one or two sentences; keep evidence needed to explain a
-   disagreement. Resolve only after a successful reply and verified fix or
-   conclusive no-change. If resolution fails, keep the reply ID to avoid
-   duplicating it on retry. Leave gated threads untouched until the user decides.
+   Skip resolved threads and reassess new comments before acting. For each
+   verified fix on the remote branch and each conclusive `NO CHANGE`,
+   reply to the thread's first comment. Explain the outcome, including
+   evidence for disagreements, usually in one or two sentences.
+   Apply `skills/humanizer/SKILL.md` in `pr-reply` mode before posting.
+   Resolve by thread ID only after a successful reply. Retain the reply ID
+   to avoid duplicates on retry and confirm resolution on GitHub.
 
-Work through every step for every independent cluster before reporting. A
-triage table or a fixed first cluster is progress, not the end of the run;
-stop early only for a safety condition or when every remaining cluster waits on
-a user decision.
+Recheck unresolved threads before reporting. Process new feedback on the
+verified head. Mark affected threads `BLOCKED` if fetching, verification,
+push, reply or resolution still fails. Report partial completion until
+a full fetch confirms no open threads remain.
 
 ## Report
 
-Lead with any remaining `NEEDS DECISION` and what the fixes change for
-people using or operating the system. Keep the PR identity, counts, mapping
-of threads to clusters by disposition, verification, changes in size and
-mechanisms, and commit and push status as supporting detail.
+Lead with the PR and thread counts by outcome (`FIX`, `NO CHANGE`, `BLOCKED`),
+including how many resolutions GitHub confirmed. Identify any incomplete
+fetch or blocked step. Summarize what changed, important decisions and
+disagreements, verification, growth and commit/push status. Keep the mapping
+from threads to decisions compact.
