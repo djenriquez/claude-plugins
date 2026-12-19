@@ -6,12 +6,12 @@
   "plugins": [
     {
       "name": "djenriquez-core",
-      "version": "0.30.0",
+      "version": "0.31.0",
       "source": {
         "source": "local",
         "path": "./plugins/djenriquez-core"
       },
-      "description": "Understand what changed, practice explaining it and explore consequences. Write specs, review and publish PRs, handle feedback and create diagrams or narrated videos.",
+      "description": "Understand what changed, practice explaining it and explore consequences. Write specs, verify designs with Quint, review and publish PRs, handle feedback and create diagrams or narrated videos.",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"

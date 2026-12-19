@@ -1,7 +1,7 @@
 {
   "name": "djenriquez-core",
-  "version": "0.30.0",
-  "description": "Understand what changed, practice explaining it and explore consequences. Write specs, review and publish PRs, handle feedback and create diagrams or narrated videos.",
+  "version": "0.31.0",
+  "description": "Understand what changed, practice explaining it and explore consequences. Write specs, verify designs with Quint, review and publish PRs, handle feedback and create diagrams or narrated videos.",
   "author": {
     "name": "djenriquez",
     "url": "https://github.com/djenriquez"

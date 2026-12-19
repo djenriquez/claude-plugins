@@ -5,6 +5,7 @@ argument-hint: "#N or N (PR number)"
 disable-model-invocation: false
 allowed-tools:
   - Bash(git:*)
+  - Bash(quint:*)
   - Bash(gh:*)
   - Bash(npm:*)
   - Bash(npx:*)
@@ -117,7 +118,11 @@ Each turn:
    patch? If yes, stop gated. If already 3 fix turns, ask before more.
 4. **Mutate** — Independent `FIX NOW` only, ranked remedies. Optional Go/
    structure refs when those surfaces change. Verify; fix turn-caused failures
-   without evading seam/complexity rules.
+   without evading seam/complexity rules. For fixes affecting modeled
+   behavior, apply `references/formal-verification.md` and rerun the
+   affected model checks alongside implementation tests. Report any
+   missing coverage. A demonstrated violation remains blocking and
+   corrections follow the existing decision and turn limits.
 5. **Account** — Report growth/mechanisms for turn, self-review run, and total
    PR, including any new state encoding a fix introduced and the machine it
    names. Gated mechanism growth → `NEEDS DECISION` before commit. Soft size →

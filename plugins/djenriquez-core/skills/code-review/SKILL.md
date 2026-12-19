@@ -44,6 +44,10 @@ Collect:
 - line counts and file count
 - PR description, linked issue, and checks when available
 - relevant tests for changed production code
+- existing models covering the changed behavior, including contracts
+  unchanged or removed in the diff. For affected models or verification
+  claims, have the generalist apply `references/formal-verification.md`
+  at the reviewed revision in every risk lane.
 
 For large targets, keep only the inventory and targeted diff commands in reviewer prompts.
 

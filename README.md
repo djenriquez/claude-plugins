@@ -12,6 +12,7 @@ Claude Code and Codex. Cursor reads the same `SKILL.md` files.
 | What will we have to support? | [`/decision-brief`](#decision-brief) |
 | Could I answer a customer's question? | [`/teach-back`](#teach-back) |
 | What happens if I change an input? | [`/simulate`](#simulate) |
+| Can a race or retry break a guarantee? | [`/formal-verify`](#formal-verify) |
 | What assumptions have gone stale? | [`/catch-up`](#catch-up) |
 | How do the parts fit together? | [`/interactive-review`](#interactive-review) or [`/lecture-video`](#lecture-video) |
 | Which points should we review together? | [`/guided-review`](#guided-review) |
@@ -143,6 +144,38 @@ when needed.
 Structure lives in `references/spec-style.md`. Required `spec-narrative`
 humanizer on the narrative layer only (inline by default).
 
+### /formal-verify
+
+Check a design before writing code, even when it exists only in the
+conversation. With no arguments, the skill uses the latest agreed design.
+It saves a [Quint](https://quint.sh/docs) model and repeatable commands
+in `formal-verification/<domain>/<concern>.qnt` in the target repository.
+It updates existing models when possible and leaves them ready to check in.
+
+```
+/formal-verify
+/formal-verify can a stale worker commit after reassignment?
+/formal-verify docs/specs/webhook-delivery.md
+/formal-verify staged
+/formal-verify #42
+```
+
+In ordinary discussions the agent can suggest a check and wait for you to
+request it. `/write-spec` runs verification when authoring a design that
+changes modeled behavior or depends on event ordering or recovery for a
+consequential guarantee. Reviews and audits inspect existing evidence
+without creating models.
+
+The skill seeks a proof for each property and reports the scope of any
+weaker result. A reachable counterexample blocks the affected design.
+You get the failing sequence and a proposed correction. The skill rechecks
+in-scope fixes against the original guarantees. A model proof still leaves
+the implementation to check.
+
+For a runnable example, see [lease ownership](plugins/djenriquez-core/skills/formal-verify/examples/lease.qnt).
+Its commands use the Quint CLI and Java for Apalache. You can reuse the
+commands in CI later. The skill leaves CI configuration untouched.
+
 ### /humanizer
 
 Shared writing rules (meaning first, behavior before symbols, fewer ideas,
@@ -207,6 +240,8 @@ otherwise staged changes. The summary identifies the target reviewed.
 
 An implicit state machine the diff introduces or worsens is a `High` finding
 even without a bug, when the review can show the simpler explicit shape.
+A demonstrated violation of a binding verified invariant blocks approval.
+Missing models or uncertain drift alone do not.
 
 Large diffs use file inventories and targeted local diffs, not full-diff paste
 into every sub-agent. Findings and synthesis get a required `review-comment`

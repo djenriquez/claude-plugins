@@ -5,6 +5,7 @@ argument-hint: "[topic, or path to an existing spec to rewrite]"
 disable-model-invocation: false
 allowed-tools:
   - Bash(git:*)
+  - Bash(quint:*)
   - Read
   - Write
   - Edit
@@ -49,12 +50,23 @@ the repo file wins for content written into that repository.
 3. **Draft per the style reference.** Narrative layer on top, implementation appendix at the bottom. Everything an implementer needs survives — demoted, not deleted.
 4. **Structural sanity pass.** Only if the spec introduces new packages or modules: load `<plugin-root>/references/structure-standards.md` (plus `<plugin-root>/references/structure-standards-go.md` when the target repo has a root `go.mod`) and validate the proposed shape. Make each new package's responsibility, exports, and separation legible in the Design section; redesign before presenting if a package fails a standard.
 5. **State-machine pass.** If the design introduces or changes a lifecycle, status, phase, retry or cancellation flow, or persisted state: load `<plugin-root>/references/state-machines.md` and name each machine in the Design section — its states, allowed transitions and guards, terminal states, and what happens on an invalid transition. Any field or flag whose meaning changes over time names its machine there, or is split until it no longer needs one. A lifecycle the spec leaves implicit has to meet the reference's acceptable case on the record, not by omission.
-6. **Completeness and readability pass.** First run the style reference's implementer test: diff the gathered context against the draft, and place every fact, constraint, and decision that shaped the design into the narrative or the appendix — the narrative budget is never met by dropping facts. Then run the reviewer test against the narrative layer alone. Fix what fails.
-7. **Humanizer (required, narrative only).** Apply `spec-narrative` inline
+6. **Formal verification.** Check for existing models of the affected
+   behavior under `formal-verification/` or the repo's model directory.
+   When the proposal changes modeled behavior or a consequential guarantee
+   depends on ordering or partial failure, load
+   `references/formal-verification.md`. Run `/formal-verify` on the
+   draft before finalizing it. Without nested skills, follow
+   `<plugin-root>/skills/formal-verify/SKILL.md` inline. Reflect corrections
+   in the design and recheck the affected transitions. State the guarantee
+   and any unresolved limits in the narrative. Link the model and its
+   reproducible checks in the appendix. Keep the spec blocked on any
+   unresolved reachable counterexample.
+7. **Completeness and readability pass.** First run the style reference's implementer test: diff the gathered context against the draft, and place every fact, constraint, and decision that shaped the design into the narrative or the appendix — the narrative budget is never met by dropping facts. Then run the reviewer test against the narrative layer alone. Fix what fails.
+8. **Humanizer (required, narrative only).** Apply `spec-narrative` inline
    (local humanizer). Do not grow length or drop constraints; leave the
    appendix untouched. Optional `technical-writing` only for procedure-heavy
    design docs.
-8. **Present.** Link the complete spec. In chat, explain the proposed
+9. **Present.** Link the complete spec. In chat, explain the proposed
    outcome and any choice the reader still needs to make. Show the full
    text when requested or when the user cannot open the file. Apply
    requested adjustments before finishing.
