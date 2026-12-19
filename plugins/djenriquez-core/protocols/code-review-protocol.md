@@ -51,6 +51,14 @@ and let the author choose.
 
 Normalize severity during synthesis. A finding's evidence matters more than the label a reviewer used.
 
+## Verified invariants
+
+A demonstrated regression against a binding verified invariant is a
+broken contract. Rate it `Critical` and request changes. Apply the review
+bar above and `references/formal-verification.md`. Cite the model property
+and show how the changed behavior violates it under its assumptions.
+Missing or possibly stale models alone do not affect the verdict.
+
 ## State-Machine Findings
 
 One class of finding qualifies without a violating path. When the change

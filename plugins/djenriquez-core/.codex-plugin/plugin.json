@@ -1,7 +1,7 @@
 {
   "name": "djenriquez-core",
-  "version": "0.30.0",
-  "description": "Understand what changed, practice explaining it and explore consequences. Write specs, review and publish PRs, handle feedback and create diagrams or narrated videos.",
+  "version": "0.31.0",
+  "description": "Understand what changed, practice explaining it and explore consequences. Write specs, verify designs with Quint, review and publish PRs, handle feedback and create diagrams or narrated videos.",
   "author": {
     "name": "djenriquez",
     "url": "https://github.com/djenriquez"
@@ -23,13 +23,15 @@
     "workflow",
     "video",
     "audit-state-machines",
-    "guided-review"
+    "guided-review",
+    "formal-verify",
+    "quint"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "djenriquez Core",
     "shortDescription": "Understand changes, practice customer questions and make informed decisions about specs and PRs.",
-    "longDescription": "Get a quick PR explanation, see what you are committing to, rehearse stakeholder questions, compare scenarios offline or catch up across releases. Explore a diagram or watch a narrated walkthrough. Write and review specs, edit technical prose, review code together, audit state machines, handle PR feedback and publish changes.",
+    "longDescription": "Get a quick PR explanation, see what you are committing to, rehearse stakeholder questions, compare scenarios offline or catch up across releases. Explore a diagram or watch a narrated walkthrough. Write and review specs, verify designs with Quint, edit technical prose, review code together, audit state machines, handle PR feedback and publish changes.",
     "developerName": "djenriquez",
     "category": "Productivity",
     "capabilities": [
@@ -45,6 +47,7 @@
       "Help me practice customer questions about this PR",
       "Catch me up on this repository since last week",
       "Simulate the failure and recovery cases for this change",
+      "Formally verify the design we just discussed",
       "Find the implicit state machines in this codebase",
       "Review this spec",
       "Add a reviewer figure to this PR",

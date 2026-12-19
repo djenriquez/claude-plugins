@@ -56,7 +56,9 @@ cross-review, output).
    the PR. Read files at the PR head per `references/github-pr-workflow.md`.
    For conversation text or sources a specialist cannot access, pass the
    relevant sections as labeled data with their anchors. If the intended
-   spec is ambiguous, ask before spawning.
+   spec is ambiguous, ask before spawning. For modeled behavior or
+   verification claims, pass the relevant model paths and evidence at
+   that same revision to the completeness reviewer.
 2. **Risk** — `L0` narrow clarification; `L1` feature/API/meaningful choices;
    `L2` architecture, new module/service, public API, data model, security,
    production reliability, cross-team.

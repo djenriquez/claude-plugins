@@ -72,6 +72,11 @@ typed enums with exhaustive consumers, transition tables). They set the
 local bar, and their implicit twins — a framework state shadowed by flags
 that duplicate it — are a common finding.
 
+For modeled lifecycles or consequential ordering and recovery risks, use
+`references/formal-verification.md` read-only. Note demonstrated drift or
+suggest `/formal-verify` with a specific property in the relevant entry or
+coverage note. Model coverage alone does not change a disposition.
+
 ## Fan Out
 
 For a target spanning more than one package, spawn read-only explorers in
