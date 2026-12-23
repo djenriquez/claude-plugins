@@ -82,9 +82,24 @@ If no trigger is present and the generalist pass is strong, synthesize immediate
 
 Run the generalist pass, then select the minimal specialist set needed for the risk. Cap specialists at four unless the user explicitly asks for a heavy review. Prefer security, correctness, testing, and architecture for high-risk changes.
 
+### Operational impact (every lane)
+
+If a change affects customer workflows, shared resources, feature activation,
+deployment or recovery, have the generalist apply
+`references/operational-review.md` during the first pass. Trace the procedure
+at the reviewed revision, including what someone can enable in an
+intermediate PR. Include small configuration and runbook changes.
+
 ### State question (every lane)
 
 The generalist pass asks one question of any diff that touches state: does a new or changed field or flag's meaning change over time without the change naming its machine — named states, a guard or single mutator, a fallback for unknown values? In L0 the generalist answers it in its own pass against `references/state-machines.md` and spawns nothing. In L1 and L2 a yes is the `state-machines` trigger, even when the rest of the diff is small.
+
+If a consequential guarantee depends on ordering or partial failure,
+identify the specific property worth checking with `/formal-verify`. Keep
+reviewers read-only. When the user requests verification, the lead runs
+`/formal-verify` separately on the same revision and traces counterexamples
+back to the diff. Otherwise suggest the check without making a missing
+model a finding.
 
 ## Reviewer Prompts
 

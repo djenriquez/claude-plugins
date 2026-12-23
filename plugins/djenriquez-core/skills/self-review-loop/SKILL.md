@@ -107,6 +107,9 @@ Each turn:
 1. **Review** — Record the local head SHA. Give a fresh reviewer the exact SHA range for
    `origin/<base>...HEAD` and the inventory. Pass the PR number only for
    context. After fixes also inspect `git diff "$review_base_sha"...HEAD`.
+   In direct fallback, have the generalist apply
+   `references/operational-review.md` when customer workflows, feature
+   activation, deployment or recovery change, including as a result of a fix.
    A missing verdict, incomplete review or mismatched range counts as a
    failed review. Keep Observations separate from findings.
 2. **Triage** — Revalidate blockers via `code-review-protocol.md` and
