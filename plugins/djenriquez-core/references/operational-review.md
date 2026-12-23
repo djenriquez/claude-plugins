@@ -22,6 +22,25 @@ contains no deployment files.
   Check who restores previous state and whether that can happen safely
   without the original operator. Account for irreversible changes.
 
+## Can someone enable this safely today?
+
+Each PR in a stack must be safe to deploy and operate on its own. Trace
+every supported way to activate the feature at this revision, including
+admin APIs, related settings and configuration restored on restart. Check
+mixed versions and rollback. A later PR cannot protect today's deployment.
+
+If activation would cause an unintended outage, make it impossible in that
+state. Defer exposing the control or have the system reject unsafe requests
+before changing live state. Defaults, UI visibility and runbook warnings
+cannot protect a callable API. Check that a rejected attempt leaves normal
+traffic working and that operators can still disable the feature.
+
+Allow intentional downtime when the people running the operation understand
+the impact. For example, a migration may deliberately pause writes for one
+tenant until a copy finishes. Check who expects the pause, what bounds it
+and how writes resume. If other tenants also lose writes, flag that wider
+impact. A warning about an outage alone doesn't establish intent.
+
 ## Judge the trade-off
 
 Question a routine operation that requires elevated access to customer

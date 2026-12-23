@@ -84,10 +84,11 @@ Run the generalist pass, then select the minimal specialist set needed for the r
 
 ### Operational impact (every lane)
 
-If a change affects customer workflows, shared resources, deployment or
-recovery, have the generalist apply `references/operational-review.md`
-during the first pass. Trace the procedure at the reviewed revision, even
-for a small configuration or runbook change.
+If a change affects customer workflows, shared resources, feature activation,
+deployment or recovery, have the generalist apply
+`references/operational-review.md` during the first pass. Trace the procedure
+at the reviewed revision, including what someone can enable in an
+intermediate PR. Include small configuration and runbook changes.
 
 ### State question (every lane)
 

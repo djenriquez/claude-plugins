@@ -66,9 +66,10 @@ cross-review, output).
    feasibility, api, operations, scope, complexity, structure only when the
    risk warrants. `L0`: clarity+completeness unless another domain is obvious.
    `L2`: all *relevant* specialists, not every specialist.
-   For changed customer workflows, deployment or recovery, assign
-   `references/operational-review.md` to the operations reviewer if selected,
-   otherwise to completeness. Apply it once, including on narrow changes.
+   For changes to customer workflows, feature activation, deployment or
+   recovery, assign `references/operational-review.md` to the operations
+   reviewer if selected, otherwise to completeness. Apply it once, including
+   on narrow changes.
 4. **Spawn** — Each prompt: risk lane, repo + resolved spec source, section anchors,
    load protocol + agent file, return Phase 1 findings as final body. Parallel
    when supported. Retry a failed reviewer once. If a required reviewer or

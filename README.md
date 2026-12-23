@@ -152,6 +152,11 @@ a design. The review checks who needs access, which customers lose service
 or capacity, and how to recover. It compares the proposed procedure with a
 less disruptive option under the same safety constraints.
 
+For each PR in a stack, reviewers check whether anyone can enable a feature
+that would cause an unintended outage. If so, the change needs to prevent
+that activation. Planned downtime is acceptable when the people running
+the operation understand its scope and how to restore service.
+
 ```
 /operational-review Can we update this node agent without pausing customer scheduling?
 /operational-review #42

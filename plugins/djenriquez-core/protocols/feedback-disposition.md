@@ -48,8 +48,8 @@ Reconsider the approach if a fix only adds defensive branches, duplicated
 validation or adapters around a flawed design. Include reshaping or reverting
 the approach among the alternatives.
 
-When a remedy changes customer workflows, deployment or recovery, compare
-its operational cost with the alternatives using
+When a remedy changes customer workflows, feature activation, deployment
+or recovery, compare its operational cost with the alternatives using
 `references/operational-review.md` before choosing the fix.
 
 ## Assess complexity
