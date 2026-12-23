@@ -28,6 +28,12 @@ leave, the finding is at least `High` once its path is demonstrated. For
 ordinary runtime bugs, likelihood still counts toward severity, and the review
 bar above still drops speculative paths.
 
+For operational findings, the changed procedure itself can establish a
+regression. Cite the current behavior or ownership boundary, then show
+what the proposed steps cost or disrupt even when followed correctly.
+Check whether a safety constraint justifies that cost. A manual step
+alone does not establish a defect.
+
 For performance findings, require a change-introduced unbounded or asymptotic
 path, a measured regression, or a cited workload, service-level, or production
 constraint. Do not report an existing bounded path or a small constant-factor

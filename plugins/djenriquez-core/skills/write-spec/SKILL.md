@@ -43,6 +43,9 @@ the repo file wins for content written into that repository.
 ## Author mode
 
 1. **Gather context.** Use the conversation first. Explore the codebase to fill gaps and to verify every file, symbol, and behavior claim the spec will make — an unverified `file:line` reference is worse than none. If writing the spec would require guessing an important product decision, ask; if the uncertainty is minor, record an explicit assumption and continue.
+   When the proposal changes how people use, deploy or recover the system,
+   apply `references/operational-review.md` while choosing the design.
+   Explain recurring duties and customer impact in the narrative.
 2. **Name the file.** Use an explicit destination when supplied. Otherwise
    choose a free kebab-case name under `docs/specs/` (3–6 words from the goal
    or issue title). Create the directory if needed. Record the source ticket

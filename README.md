@@ -12,6 +12,7 @@ Claude Code and Codex. Cursor reads the same `SKILL.md` files.
 | What will we have to support? | [`/decision-brief`](#decision-brief) |
 | Could I answer a customer's question? | [`/teach-back`](#teach-back) |
 | What happens if I change an input? | [`/simulate`](#simulate) |
+| What will a routine update or rollback cost? | [`/operational-review`](#operational-review) |
 | Can a race or retry break a guarantee? | [`/formal-verify`](#formal-verify) |
 | What assumptions have gone stale? | [`/catch-up`](#catch-up) |
 | How do the parts fit together? | [`/interactive-review`](#interactive-review) or [`/lecture-video`](#lecture-video) |
@@ -144,6 +145,22 @@ when needed.
 Structure lives in `references/spec-style.md`. Required `spec-narrative`
 humanizer on the narrative layer only (inline by default).
 
+### /operational-review
+
+Walk through an ordinary change and an interrupted one before committing to
+a design. The review checks who needs access, which customers lose service
+or capacity, and how to recover. It compares the proposed procedure with a
+less disruptive option under the same safety constraints.
+
+```
+/operational-review Can we update this node agent without pausing customer scheduling?
+/operational-review #42
+```
+
+Spec authors, spec reviewers and code reviewers apply the same check when
+a change affects how people use, deploy or recover the system. It runs
+within the existing review, even for a one-line change to a runbook.
+
 ### /formal-verify
 
 Check a design before writing code, even when it exists only in the
@@ -241,7 +258,9 @@ otherwise staged changes. The summary identifies the target reviewed.
 An implicit state machine the diff introduces or worsens is a `High` finding
 even without a bug, when the review can show the simpler explicit shape.
 A demonstrated violation of a binding verified invariant blocks approval.
-Missing models or uncertain drift alone do not.
+Missing models or uncertain drift alone do not. When ordering or partial
+failure matters, the reviewer suggests a property to verify. On request,
+the lead runs `/formal-verify` separately at the reviewed revision.
 
 Large diffs use file inventories and targeted local diffs, not full-diff paste
 into every sub-agent. Findings and synthesis get a required `review-comment`

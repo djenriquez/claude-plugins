@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "djenriquez-core",
-      "version": "0.31.0",
+      "version": "0.32.0",
       "source": "./plugins/djenriquez-core",
       "description": "Understand what changed, practice explaining it and explore consequences. Write specs, verify designs with Quint, review and publish PRs, handle feedback and create diagrams or narrated videos."
     }

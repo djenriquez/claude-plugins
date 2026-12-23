@@ -1,0 +1,54 @@
+# Is this practical to operate?
+
+A procedure can work exactly as designed and still impose an unreasonable
+cost. Ask what a customer or operator has to do on a normal day once this
+ships. Include behavior implied by the implementation, even when the diff
+contains no deployment files.
+
+## Walk through the change
+
+- Establish today's procedure from the relevant controller, configuration,
+  tests, runbook or stated requirements. Trace one realistic use or update
+  at the intended scale. Identify who owns each affected resource, what
+  access they have and who else loses capacity or service. Separate one-time
+  migration work from work repeated per release, customer, node or request.
+- Follow the ordinary path first. Where relevant, distinguish deploying
+  code, staging settings and enabling the feature. Check what happens to
+  existing users and workloads that never opted in. Compare the proposed
+  steps with the platform's usual mechanism under the same constraints.
+- Interrupt the most consequential step. Consider a mixed fleet, a failed
+  update or the operator losing access halfway through. What keeps serving?
+  How does the owner detect partial completion, stop, retry or roll back?
+  Check who restores previous state and whether that can happen safely
+  without the original operator. Account for irreversible changes.
+
+## Judge the trade-off
+
+Question a routine operation that requires elevated access to customer
+resources, synchronized upgrades, repeated manual work or a broad outage.
+Look for a concrete constraint that justifies the cost. Compare a narrower
+alternative on safety, disruption, required privileges and recovery. Check
+what the platform already handles before proposing new automation.
+
+For example, a routine DaemonSet update might tell an operator to cordon
+every customer node, update the agent and uncordon the nodes. Find out why
+the normal rolling update cannot meet the safety requirement. Trace the
+effect on unrelated scheduling if the update stops after cordoning. Even
+on success, a blanket uncordon can undo a customer's prior maintenance
+decision. If isolation really is required, check for a bounded rollout
+that preserves prior state and recovers after interruption. A justified
+maintenance window with those safeguards can be reasonable.
+
+## Act on the evidence
+
+During design or implementation, prefer the simplest approach that meets
+the requirement and keeps routine work within the owner's control. Record
+material trade-offs and a way to test recovery. Flag unresolved choices
+before committing to the design.
+
+In review, apply the caller's evidence and severity rules. Cite the changed
+step or code that requires it, the affected actor, the reachable consequence
+and the smallest practical correction. A documented happy path can itself
+demonstrate the harm. When the design causes the burden, address the design
+before asking for more instructions. Missing context alone, a preference
+for automation or a hypothetical worst case does not establish a defect.
