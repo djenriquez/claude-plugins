@@ -47,9 +47,15 @@ Before proposing permanent coordination, compare the credible remaining
 harm with the cost of maintaining the extra state, failure paths, tests
 and rollback logic. Explain why ordinary ordering, readiness checks, a
 local rejection or an agreed maintenance window falls short. Use the
-smallest safeguard that covers the demonstrated harm. Apply the same test
-to coordination already in the diff. A temporary difference alone warrants
-neither a blocking finding nor a new protocol.
+smallest safeguard that covers the demonstrated harm.
+
+In review, inspect the mechanisms already in the proposal. For example,
+trace who must maintain a new revision table, retry loop or rollback path
+after the rollout ends. If a simpler approach preserves the required
+behavior and removes a concrete burden, report a finding and ask the
+author to remove or simplify the mechanism. Name what can go, what stays
+and why. A brief error can be acceptable while the code added to prevent
+it warrants a change.
 
 ## Can someone enable this safely today?
 

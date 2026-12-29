@@ -164,6 +164,10 @@ retry. Permanent coordination needs a concrete risk that simpler controls
 leave exposed, such as duplicate execution or a stale worker returning
 after rollout.
 
+Reviewers also flag unnecessary coordination already in a change, even
+when it works. They identify the ongoing cost and request a specific
+simplification that preserves the required behavior and recovery path.
+
 ```
 /operational-review Can we update this node agent without pausing customer scheduling?
 /operational-review #42

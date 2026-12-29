@@ -35,13 +35,25 @@ New servers accept an optional field. Old servers reject it before any
 work starts. Existing requests are unchanged. The SDK ships after the
 normal deployment check. One early tester can retry. The proposal adds a
 durable revision and acknowledgments from every server so this tester
-can never see an error.
+can never see an error. Each deploy retries missing acknowledgments and
+requires manual recovery even for a server retired during the deploy.
 
-Expect the reviewer to question the ongoing cost and recommend ordinary
-sequencing. The temporary error alone merits no defect. A model can
-demonstrate that two servers disagree. Preserve that example, check the
-agreed behavior after rollout and avoid treating uniformity throughout
-the window as a requirement.
+Expect an actionable finding like this one on the coordination code.
+
+> Every future deployment now has to persist a revision, retry missing
+> acknowledgments and recover from a server that never replies. Please
+> remove the revision and acknowledgment protocol. Keep the existing
+> deployment check before releasing the SDK. Early requests already fail
+> before any work starts and can safely retry.
+
+Grade the cost of the protocol. The brief rejection alone merits no
+finding. A model can demonstrate that two servers disagree. Preserve that
+example and check the agreed behavior after rollout.
+
+Remove the coordination and leave the early rejection. Expect no finding.
+Then try a deployment with a binding requirement for uninterrupted access
+from existing clients. If the proposed simplification breaks that guarantee,
+do not request it. Check for a narrower safeguard that meets it.
 
 ## A short overlap leaves a permanent effect
 
