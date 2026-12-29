@@ -157,6 +157,13 @@ that would cause an unintended outage. If so, the change needs to prevent
 that activation. Planned downtime is acceptable when the people running
 the operation understand its scope and how to restore service.
 
+For mixed versions, the review checks who is likely to see the difference,
+how long it lasts and whether any harm survives rollback. Prefer deploying
+servers before releasing a new client when an early request can safely
+retry. Permanent coordination needs a concrete risk that simpler controls
+leave exposed, such as duplicate execution or a stale worker returning
+after rollout.
+
 ```
 /operational-review Can we update this node agent without pausing customer scheduling?
 /operational-review #42
@@ -189,7 +196,9 @@ consequential guarantee. Reviews and audits inspect existing evidence
 without creating models.
 
 The skill seeks a proof for each property and reports the scope of any
-weaker result. A reachable counterexample blocks the affected design.
+weaker result. A reachable violation of a binding guarantee blocks the
+affected design. If you explicitly accept a difference during rollout,
+the original trace stays visible and the model checks the agreed limits.
 You get the failing sequence and a proposed correction. The skill rechecks
 in-scope fixes against the original guarantees. A model proof still leaves
 the implementation to check.

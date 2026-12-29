@@ -38,6 +38,12 @@ a read and later write atomic can erase the race under investigation.
 Separate safety (what can never happen) from liveness (what must eventually
 happen). State fairness and environment assumptions explicitly.
 
+For rollout questions, apply `references/operational-review.md` to define
+when each guarantee applies. Distinguish what must hold throughout deployment
+from what must hold once it finishes. Exercise allowed overlap, interrupted
+rollout and late rejoin. State how completion is observed and any timing or
+progress assumptions. A reachable difference alone cannot establish impact.
+
 ## Verify each claim
 
 Use Quint for new models. Check `quint --version` and `quint verify --help`
@@ -86,13 +92,21 @@ A failed induction step can start in an unreachable state. Seek a trace
 from initialization or establish reachability independently before claiming
 a design defect. Otherwise refine the induction argument or report it open.
 
-On a reachable violation, tell the user immediately which guarantee failed,
+On a reachable violation of a binding guarantee, tell the user immediately
+which guarantee failed,
 show the shortest useful trace, explain its consequence and propose a
 correction. Check the trace against the source to distinguish a modeling
 mistake from a design or implementation bug. Preserve the case as a
 regression test. Correct a modeling mistake or an unambiguous in-scope
 design flaw and rerun the original properties and regressions. Never weaken
 a guarantee, suppress an action or narrow assumptions just to pass.
+
+If the owner explicitly accepts a bounded change to the contract, preserve
+the original property, witness and rationale. Mark the accepted case
+separately from failures of binding guarantees. Check the replacement
+property and show it catches a violation outside the agreed bounds.
+A failed speculative property calls for checking the requirement before
+recommending a mechanism.
 
 If the fix requires a product decision, exceeds scope or still fails, mark
 the affected work blocked. Do not finalize the design or proceed with work

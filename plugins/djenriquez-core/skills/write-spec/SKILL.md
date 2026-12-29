@@ -63,7 +63,8 @@ the repo file wins for content written into that repository.
    in the design and recheck the affected transitions. State the guarantee
    and any unresolved limits in the narrative. Link the model and its
    reproducible checks in the appendix. Keep the spec blocked on any
-   unresolved reachable counterexample.
+   unresolved reachable counterexample to a binding guarantee. Record
+   explicitly accepted behavior and verify the remaining guarantees.
 7. **Completeness and readability pass.** First run the style reference's implementer test: diff the gathered context against the draft, and place every fact, constraint, and decision that shaped the design into the narrative or the appendix — the narrative budget is never met by dropping facts. Then run the reviewer test against the narrative layer alone. Fix what fails.
 8. **Humanizer (required, narrative only).** Apply `spec-narrative` inline
    (local humanizer). Do not grow length or drop constraints; leave the

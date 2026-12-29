@@ -38,6 +38,9 @@ When a supported way to enable a feature demonstrably causes an unintended
 outage, rate it at least `High` even if the feature defaults to off. Show
 the triggering action and which service stops working at this revision.
 Exclude intentional, understood downtime within the planned scope.
+A brief, recoverable rejection of a new option during deployment alone
+does not establish an outage. Apply the rollout trade-off in
+`references/operational-review.md` before requiring permanent coordination.
 
 For performance findings, require a change-introduced unbounded or asymptotic
 path, a measured regression, or a cited workload, service-level, or production

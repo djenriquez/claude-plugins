@@ -22,6 +22,35 @@ contains no deployment files.
   Check who restores previous state and whether that can happen safely
   without the original operator. Account for irreversible changes.
 
+## Is the risk limited to the rollout?
+
+Prefer deployment order and existing operational controls when a brief
+difference between versions has a bounded, understood and reversible
+effect. Start with the ordinary rollout. A team can upgrade the servers,
+verify the deployment and then publish the client or enable the feature.
+A short-lived rejection of a new option can be acceptable.
+
+- Identify who could actually hit the overlap and how often. Check when
+  clients ship, existing traffic, automation, retries and published
+  templates. A new option appearing in an API alone says little about
+  adoption. Use the expected rollout duration and scope. State uncertainty
+  when traffic or timing is unknown.
+- Trace the effect through recovery. A retryable rejection before execution
+  differs from a successful call that runs twice, changes billing, bypasses
+  authorization or persists incompatible data. Check service commitments,
+  existing users and other tenants. A short rollout can cause lasting harm.
+- Explain how the owner sees completion, stops a stalled change and restores
+  service. Consider a disconnected worker returning after the window. Treat
+  stale behavior that can recur in ordinary operation as a separate risk.
+
+Before proposing permanent coordination, compare the credible remaining
+harm with the cost of maintaining the extra state, failure paths, tests
+and rollback logic. Explain why ordinary ordering, readiness checks, a
+local rejection or an agreed maintenance window falls short. Use the
+smallest safeguard that covers the demonstrated harm. Apply the same test
+to coordination already in the diff. A temporary difference alone warrants
+neither a blocking finding nor a new protocol.
+
 ## Can someone enable this safely today?
 
 Each PR in a stack must be safe to deploy and operate on its own. Trace
