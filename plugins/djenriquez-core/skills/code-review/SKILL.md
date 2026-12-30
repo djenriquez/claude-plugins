@@ -88,7 +88,10 @@ If a change affects customer workflows, shared resources, feature activation,
 deployment or recovery, have the generalist apply
 `references/operational-review.md` during the first pass. Trace the procedure
 at the reviewed revision, including what someone can enable in an
-intermediate PR. Include small configuration and runbook changes.
+intermediate PR. Include small configuration and runbook changes. Look
+for unnecessary coordination in the code itself, even when deployment
+files are unchanged. Request simplification when the evidence meets
+the operational complexity rule in the review protocol.
 
 ### State question (every lane)
 

@@ -4,11 +4,13 @@ Use this for code review findings and synthesis. Keep specialist selection in th
 
 ## Review Bar
 
-Only report a finding when all are true:
+Apply all six criteria. For unnecessary operational complexity, use the
+evidence below in place of items 2 and 3. State-machine findings have
+their own rule for item 3.
 
 1. The issue was introduced or materially exposed by this change.
 2. It identifies the exact changed contract or invariant and cites its source.
-3. It demonstrates a reachable violating path, reproducer, failing verification, or why the path must be reachable. State-machine findings have their own evidence rule below.
+3. It demonstrates a reachable violating path, reproducer, failing verification, or why the path must be reachable.
 4. It has concrete impact on correctness, security, operability, performance, maintainability, or reviewability.
 5. It is actionable by the author.
 6. It does not depend on guessing the author's intent.
@@ -34,10 +36,22 @@ what the proposed steps cost or disrupt even when followed correctly.
 Check whether a safety constraint justifies that cost. A manual step
 alone does not establish a defect.
 
+Report unnecessary operational complexity as an actionable finding even
+when the code works. Cite the mechanism the diff adds and the requirement
+it protects. Show the concrete cost of keeping it and a feasible simpler
+approach that preserves the required guarantees, including recovery.
+Request the specific removal or simplification. Keep qualified findings
+through synthesis. Rate the demonstrated burden under the usual severity
+rules. Line count, personal preference and a missing rationale alone
+cannot establish that a mechanism is unnecessary.
+
 When a supported way to enable a feature demonstrably causes an unintended
 outage, rate it at least `High` even if the feature defaults to off. Show
 the triggering action and which service stops working at this revision.
 Exclude intentional, understood downtime within the planned scope.
+A brief, recoverable rejection of a new option during deployment alone
+does not establish an outage. Apply the rollout trade-off in
+`references/operational-review.md` before requiring permanent coordination.
 
 For performance findings, require a change-introduced unbounded or asymptotic
 path, a measured regression, or a cited workload, service-level, or production
@@ -72,8 +86,8 @@ Missing or possibly stale models alone do not affect the verdict.
 
 ## State-Machine Findings
 
-One class of finding qualifies without a violating path. When the change
-introduces an implicit state machine that meets a hard trigger in
+When the change introduces an implicit state machine that meets a hard
+trigger in
 `references/state-machines.md`, or adds flags, values, or writers to one that
 already does, report it when you can show the simpler explicit shape. The
 evidence is the encoding sites the change adds, the hard trigger met, and
@@ -106,14 +120,10 @@ Specialists should inspect relevant neighboring files and tests, but should not 
 
 ## Output
 
-Write findings as comments to the author. Name what fails and when in plain
-behavioral terms—with a concrete scenario before internal symbol names when
-that makes the failure clearer—explain the concrete consequence, and suggest
-a correction when useful. Keep enough evidence to establish the issue; skip a
-recap of the diff and repeated impact statements. The review bar guides the
-analysis, not the vocabulary of the comment: name the actual check or function
-instead of an abstract "owning seam" or "contract gap". Use established
-technical terms where precise.
+Write findings as comments to the author. Describe the failure or avoidable
+burden in plain language, explain its consequence and give the specific
+correction when known. Include the evidence once. Name the actual check
+or function and use established technical terms where precise.
 
 Final output for a completed review (the invoking skill handles incomplete coverage):
 

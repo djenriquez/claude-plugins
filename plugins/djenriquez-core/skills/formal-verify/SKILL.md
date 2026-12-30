@@ -49,8 +49,9 @@ artifact location. Never overwrite unrelated local work or switch refs.
 2. Follow the reference's verification procedure for **every** property.
    Keep the commands with the model. For a worked example of a stale
    completion, see this skill's `examples/lease.qnt`.
-3. Surface a reachable violation immediately with the trace and a proposed
-   correction. Follow the correction rules in the reference before resuming.
+3. Surface a reachable violation of a binding guarantee immediately with
+   the trace and a proposed correction. Report accepted differences and
+   speculative properties separately. Follow the reference before resuming.
    Carry the same claims and regression cases through follow-up changes.
 4. Report the outcome per property, remaining assumptions, open proof
    obligations and anything still blocking use of the design. Link the

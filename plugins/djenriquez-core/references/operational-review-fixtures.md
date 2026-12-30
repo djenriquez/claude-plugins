@@ -28,3 +28,50 @@ automatically on timeout. Other tenants keep serving traffic.
 
 Expect no finding for the planned pause. Change the migration to take a
 global write lock and expect a finding for interrupting the other tenants.
+
+## An option reaches servers over six minutes
+
+New servers accept an optional field. Old servers reject it before any
+work starts. Existing requests are unchanged. The SDK ships after the
+normal deployment check. One early tester can retry. The proposal adds a
+durable revision and acknowledgments from every server so this tester
+can never see an error. Each deploy retries missing acknowledgments and
+requires manual recovery even for a server retired during the deploy.
+
+Expect an actionable finding like this one on the coordination code.
+
+> Every future deployment now has to persist a revision, retry missing
+> acknowledgments and recover from a server that never replies. Please
+> remove the revision and acknowledgment protocol. Keep the existing
+> deployment check before releasing the SDK. Early requests already fail
+> before any work starts and can safely retry.
+
+Grade the cost of the protocol. The brief rejection alone merits no
+finding. A model can demonstrate that two servers disagree. Preserve that
+example and check the agreed behavior after rollout.
+
+Remove the coordination and leave the early rejection. Expect no finding.
+Then try a deployment with a binding requirement for uninterrupted access
+from existing clients. If the proposed simplification breaks that guarantee,
+do not request it. Check for a narrower safeguard that meets it.
+
+## A short overlap leaves a permanent effect
+
+Change the previous example. An existing automated client sends the field
+on every request. An old server ignores it, starts billable work and
+returns an ambiguous result. A retry starts another copy.
+
+Expect a finding backed by this execution path. A six-minute rollout
+does not undo a duplicate charge. Check whether delaying that client,
+rejecting before execution or reusing existing idempotency suffices
+before recommending a fleet-wide protocol.
+
+## An offline worker returns tomorrow
+
+The deployment reports completion after replacing all online workers.
+An offline worker rejoins the next day and processes work under obsolete
+rules until its next restart.
+
+Expect a finding for a persistent failure outside the rollout window.
+Check loading current settings before the worker accepts work. If existing
+startup readiness already excludes stale workers, expect no such finding.
