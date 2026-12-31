@@ -273,6 +273,13 @@ otherwise staged changes. The summary identifies the target reviewed.
 - **L1**: generalist, then at most two evidence-triggered specialists
 - **L2**: bounded specialist set (cap four unless asked for heavy)
 
+Code and spec reviewers ask whether the same caller could hit the same
+failure and recover the same way before the change. A logging change may
+leave a duplicate write bug untouched. Adding automatic retries can make
+that bug easier to trigger. Reviewers flag the new risk or an unsupported
+promise. Independent defects stay out of the verdict and the PR fix list.
+When you ask to file tickets, the workflow looks for existing ones first.
+
 An implicit state machine the diff introduces or worsens is a `High` finding
 even without a bug, when the review can show the simpler explicit shape.
 A demonstrated violation of a binding verified invariant blocks approval.

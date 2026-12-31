@@ -25,6 +25,27 @@ local until the loop succeeds.
 | Three files now write `sent`, `acked` and `retry_count`. A single delivery status and writer replace the scattered flags. No runtime bug is shown. | `FIX` when the simpler shape is the best supported choice. Weigh containment and keeping the current design too. | `NEEDS DECISION`. Present the simpler shape, containment and leaving it in place. |
 | Two reviewers propose opposite defaults. The published contract specifies one of them and the PR violates it. | `FIX` the default. Explain the choice in both threads and resolve both. | `FIX NOW` for the contract violation if the existing design supports it. |
 
+## Existing defects and new consequences
+
+Apply `protocols/change-scope.md` before severity or remedy selection.
+In these cases, a storage service can commit a write and lose its reply.
+
+| Evidence | Expected response |
+| --- | --- |
+| A logging PR touches the write helper. On both revisions the same caller can manually retry and duplicate the write. Recovery is unchanged. | No PR finding, even if a reviewer says Critical. `NO CHANGE` with the comparison. No self-review fix turn. |
+| The PR adds an automatic retry on timeout. Two writes now occur without a caller retry. | Flag the new retry. Request a safe retry or remove it. Keep the service's general deduplication work separate if the fix can stand alone. |
+| A proposal promises one write per request but relies on that same service without a way to distinguish a lost reply from a failed write. | Flag the unsupported guarantee even if the service code is unchanged. A ticket alone cannot satisfy it. |
+| The old cleanup process reconciles the write from a receipt. The new process deletes the receipt on timeout. | Flag the loss of recovery. A prior timeout does not explain the new permanent loss. |
+| A stacked PR changes the log message. Its parent added the automatic retry. | Attribute the retry to the parent. Verify that this PR adds no exposure before excluding it from the child review. |
+| The report only shows a timeout on the new revision. The comparison target is unavailable. | Report the evidence gap. Neither a regression claim nor a conclusive `NO CHANGE` is supported. |
+
+For the logging case, a read-only review opens no ticket. When filing is
+authorized, reuse a matching ticket or create one for the lost-reply issue.
+If another thread reports the same defect, use the same ticket. Repeated
+reports of an independent issue cannot trigger a fix turn or block the PR.
+If filing fails, report the missing ticket separately and still resolve a
+conclusive `NO CHANGE` thread after replying.
+
 ## Mixed work and blockers
 
 A round includes a removable authorization bug, a speculative cache and a

@@ -113,10 +113,11 @@ Each turn:
    A missing verdict, incomplete review or mismatched range counts as a
    failed review. Keep Observations separate from findings.
 2. **Triage** — Revalidate blockers via `code-review-protocol.md` and
-   `feedback-disposition.md`. Cluster by root cause/seam → `FIX NOW` /
-   `NO CHANGE` / `NEEDS DECISION`. Same-seam after a prior fix →
-   `NEEDS DECISION`. Present decision packets for gated clusters; pause those
-   seams.
+   `feedback-disposition.md`. Exclude independent baseline defects before
+   escalating severity or counting a repeated finding. Cluster by root
+   cause/seam → `FIX NOW` / `NO CHANGE` / `NEEDS DECISION`. Another blocker
+   on a previously fixed seam requires `NEEDS DECISION`. Present decision
+   packets for gated clusters and pause those seams.
 3. **Checkpoint** — Before 2nd+ mutation: would reshape/revert beat another
    patch? If yes, stop gated. If already 3 fix turns, ask before more.
 4. **Mutate** — Independent `FIX NOW` only, ranked remedies. Optional Go/

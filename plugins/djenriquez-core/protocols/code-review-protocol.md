@@ -8,7 +8,10 @@ Apply all six criteria. For unnecessary operational complexity, use the
 evidence below in place of items 2 and 3. State-machine findings have
 their own rule for item 3.
 
-1. The issue was introduced or materially exposed by this change.
+1. The change introduces, worsens or materially exposes the problem, or
+   the problem defeats a required outcome of the change. Apply
+   `protocols/change-scope.md` to possible pre-existing issues during
+   qualification and synthesis.
 2. It identifies the exact changed contract or invariant and cites its source.
 3. It demonstrates a reachable violating path, reproducer, failing verification, or why the path must be reachable.
 4. It has concrete impact on correctness, security, operability, performance, maintainability, or reviewability.

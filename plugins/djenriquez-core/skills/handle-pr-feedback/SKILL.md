@@ -40,7 +40,8 @@ Target: `$ARGUMENTS`. Load from plugin root:
   against the contract, code and tests.
 - `NO CHANGE` — Explain why the suggestion is unnecessary, answer the
   question or point to an existing fix. Use this only when the evidence
-  supports closing the thread without edits.
+  supports closing the thread without edits. For an independent defect,
+  cite the matching behavior on both revisions and any separate follow-up.
 - `BLOCKED` — A concrete obstacle remains after safe recovery attempts,
   or only the user can make a decision, such as which of two incompatible
   product promises to keep. Name exactly what is missing. Leave affected

@@ -82,9 +82,11 @@ cross-review, output).
 6. **Debate** — Load `protocols/mcp-debate.md` only for judgment-sensitive `L2`,
    Critical disagreement, or suspected high-severity miss/FP. Otherwise skip
    and state why.
-7. **Synthesize** — Dedup, then map the protocol's labels to tiers: Critical =
-   blockers; High = other P0/P1 findings; Medium = P2; Low = P3, nitpicks, and
-   thoughts (omit empty tiers). Lead with what the proposal changes and
+7. **Synthesize** — For findings about existing behavior, apply
+   `protocols/change-scope.md` before ranking. Deduplicate and map the
+   protocol's labels to tiers. Use Critical for blockers, High for other
+   P0/P1 findings, Medium for P2 and Low for P3, nitpicks and thoughts.
+   Omit empty tiers. Lead with what the proposal changes and
    the practical consequence of the most important unresolved choice, if
    any. Apply `skills/humanizer/SKILL.md` in `digest` mode inline. Preserve
    the findings, priorities, evidence and verdict. Include the lane,

@@ -46,6 +46,9 @@ the repo file wins for content written into that repository.
    For changes to customer workflows, feature activation, deployment or
    recovery, apply `references/operational-review.md` while choosing the design.
    Explain recurring duties and customer impact in the narrative.
+   When a limitation predates the proposal, apply `protocols/change-scope.md`.
+   Document relevant limits and keep independent repairs out of the design.
+   Show how the proposed guarantees hold despite those limits.
 2. **Name the file.** Use an explicit destination when supplied. Otherwise
    choose a free kebab-case name under `docs/specs/` (3–6 words from the goal
    or issue title). Create the directory if needed. Record the source ticket

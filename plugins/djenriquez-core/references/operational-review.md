@@ -22,6 +22,9 @@ contains no deployment files.
   Check who restores previous state and whether that can happen safely
   without the original operator. Account for irreversible changes.
 
+If an existing procedure already fails, apply `protocols/change-scope.md`.
+Check whether the proposal expands exposure or removes a recovery option.
+
 ## Is the risk limited to the rollout?
 
 Prefer deployment order and existing operational controls when a brief
