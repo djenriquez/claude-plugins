@@ -70,7 +70,9 @@ Flag an issue only when all of these hold:
 1. Is this a real gap, or is it intentionally left to implementation?
 2. Would addressing this change the meaning or scope?
 3. Is this actionable by the author?
-4. Does this concern apply to the content being reviewed (not a pre-existing issue)?
+4. Does the proposal introduce or worsen the problem, expose it to new
+   users or fail a required outcome? For existing limitations, apply
+   `protocols/change-scope.md` before assigning priority.
 
 Additionally:
 5. Discrete and actionable — not a general concern or vague feeling

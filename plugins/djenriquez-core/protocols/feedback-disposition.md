@@ -6,6 +6,11 @@ and when to pause. Use its rules throughout, including before commit.
 
 ## Evaluate the concern
 
+Apply `protocols/change-scope.md` to possible pre-existing defects before
+normalizing severity. For an independent defect, use `NO CHANGE` on the PR
+and handle any ticket separately. In a mixed thread, decide the part the
+change owns and explain both parts in the reply.
+
 Group by root cause. Map every original thread or finding to its group and
 identify the owning seam (the module, API or lifecycle boundary where the
 invariant should hold). Track three questions separately.
@@ -23,8 +28,8 @@ data-loss or operability risk warrants a fix even when the fix is expensive.
 An explicit owner request for a local, contract-neutral simplification can
 also be worthwhile. Keep that separate from blocking defects.
 
-Decline false, speculative, unrelated pre-existing, subjective or superseded
-concerns and optional improvements whose benefit does not justify their cost.
+Decline false, speculative, unrelated, subjective or superseded concerns
+and optional improvements whose benefit does not justify their cost.
 If essential evidence is inaccessible, report the gap. A complicated
 proposed fix gives a speculative claim no extra weight.
 

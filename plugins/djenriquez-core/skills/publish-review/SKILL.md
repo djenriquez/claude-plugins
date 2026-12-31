@@ -32,7 +32,9 @@ Default event is `COMMENT`. Use `REQUEST_CHANGES` only when a finding is
   required before posting on a closed or merged PR.
 
 Carry the reviewed PR URL and base/head SHAs from the review when available.
-Stop if the findings list is empty or belongs to a different PR.
+Exclude separate follow-ups for independent defects from the summary,
+inline findings and blocking decision. Stop if no findings remain or the
+list belongs to a different PR.
 
 ## Comment contracts
 
